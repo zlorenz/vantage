@@ -195,7 +195,7 @@ function pushBriefSubmitEvent(): void {
 
   w.dataLayer = w.dataLayer ?? [];
   w.dataLayer.push({
-    event: 'CE - Client brief form submit',
+    event: 'vp_brief_form_submit',
     formId: '1',
     formName: 'client_brief',
   });

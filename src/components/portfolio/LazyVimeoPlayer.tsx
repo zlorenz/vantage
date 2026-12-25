@@ -133,7 +133,7 @@ function pushVimeoDataLayerEvent(
   const w = window as Window & { dataLayer?: Record<string, unknown>[] };
   w.dataLayer = w.dataLayer ?? [];
   w.dataLayer.push({
-    event,
+    event: event.replace('CE - Vimeo ', 'vp_vimeo_'),
     vimeo_video_id: vimeoVideoId,
     progress_percent: progressPercent,
   });
