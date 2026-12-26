@@ -56,7 +56,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
   return buildPageMetadata({
     locale: typedLocale,
     enPath: '/',
-    zhPath: '/zh/',
+    zhPath: '/zh',
     title: seoMetaTitle(homePage?.seo, typedLocale) ?? homePageTitle(typedLocale),
     description,
     image: resolveMetadataImage(homePage?.seo, homePage?.featuredImage),

@@ -178,7 +178,7 @@ function videoEmbedUrl(videoUrl: string): string | undefined {
 export function homeBreadcrumb(locale: Locale): BreadcrumbItem {
   return {
     name: locale === 'zh' ? '主页' : 'Home',
-    url: locale === 'zh' ? '/zh/' : '/',
+    url: locale === 'zh' ? '/zh' : '/',
   };
 }
 

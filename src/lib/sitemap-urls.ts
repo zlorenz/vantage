@@ -7,13 +7,15 @@ import { PAGE_ROUTES } from '../../sanity/tools/content/front-end-url';
 
 export const SITE_URL = 'https://vantage.pictures';
 
-/** Sitemap historically omits trailing slashes except home (`/` / `/zh/`). */
+/** Sitemap omits trailing slashes except English home (`/`). Chinese home is `/zh`. */
 function forSitemapPath(path: string): string {
-  if (path === '/' || path === '/zh/') return path;
+  if (path === '/') return path;
+  // PAGE_ROUTES still lists `/zh/` for Studio; the live canonical is `/zh`.
+  if (path === '/zh/' || path === '/zh') return '/zh';
   return path.replace(/\/$/, '');
 }
 
-/** Paths for a CMS `page` slug via shared PAGE_ROUTES (home → `/` + `/zh/`). */
+/** Paths for a CMS `page` slug via shared PAGE_ROUTES (home → `/` + `/zh`). */
 export function pagePaths(slug: string): { en: string; zh: string } | undefined {
   const routes = PAGE_ROUTES[slug];
   if (!routes) return undefined;
