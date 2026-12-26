@@ -14,6 +14,14 @@ export const routing = defineRouting({
   // English is the canonical default at /. Users switch to Chinese explicitly
   // via the language switcher — do not redirect based on Accept-Language.
   localeDetection: false,
+  // next-intl's proxy writes a Link header of hreflang alternates. On Chinese
+  // routes with a translated prefix and a [slug] (e.g. /zh/案例/...), it
+  // compares the percent-encoded URL with the Chinese template, fails to
+  // match, and outputs the raw templates (/portfolio/[slug], /zh/案例/[slug]).
+  // Crawlers follow those URLs and Next.js returns 500. Correct hreflang tags
+  // already come from buildPageMetadata in src/lib/metadata.ts, so the header
+  // is redundant.
+  alternateLinks: false,
   pathnames: {
     '/': '/',
     '/work': {
