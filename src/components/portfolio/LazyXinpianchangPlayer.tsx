@@ -99,6 +99,7 @@ export function LazyXinpianchangPlayer({
 
   const stopPlayback = useCallback(() => {
     if (!playingRef.current) return;
+    startedRef.current = false;
     enteredFullscreenRef.current = false;
     fullscreenPlaybackRef.current = false;
     setPlaying(false);
