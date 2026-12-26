@@ -267,6 +267,32 @@
   opacity: 1;
 }
 
+/*
+ * Single-video Info wrapper — overlay is opacity 0 unless a carousel slide
+ * is .is-active, so this rule shows it on the case player. Closed state
+ * keeps the poster clean: no title and no scrim until Info is open.
+ */
+.vp-case-video__info {
+  position: absolute;
+  inset: 0;
+}
+
+.vp-case-video__info > .aspect-video {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+}
+
+.vp-case-video__info .vp-case-carousel__overlay {
+  opacity: 1;
+}
+
+.vp-case-video__info:not(.is-info-open) .vp-case-carousel__overlay-scrim {
+  background: none;
+}
+
 .vp-case-carousel__overlay-scrim {
   position: absolute;
   inset: 0;

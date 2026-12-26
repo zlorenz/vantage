@@ -14,7 +14,6 @@ import {
   useState,
   type MouseEvent,
   type PointerEvent,
-  type ReactNode,
 } from 'react';
 import Image from 'next/image';
 import useEmblaCarousel from 'embla-carousel-react';
@@ -24,9 +23,13 @@ import {BottomSheet} from '@/components/ui/BottomSheet';
 import {LazyVimeoPlayer, CASE_CAROUSEL_POSTER_SIZES} from './LazyVimeoPlayer';
 import {LazyXinpianchangPlayer} from './LazyXinpianchangPlayer';
 import type {PortfolioCaseSlide} from './prepare-portfolio-case-slides';
+import {
+  CASE_DESKTOP_MQ,
+  CaseInfoButton,
+  SlideTitleOverlay,
+} from './portfolio-case-info';
 import './portfolio-case-carousel.css';
 
-const CASE_DESKTOP_MQ = '(min-width: 768px)';
 /** In-gesture |deltaX| before paging; vertical page scroll is never claimed. */
 const WHEEL_GESTURE_THRESHOLD_PX = 30;
 
@@ -77,53 +80,6 @@ function composeBlogSlideTitle(
   const episode = episodeTitle?.trim() || '';
   if (campaign && episode) return `${campaign}: ${episode}`;
   return campaign || episode || undefined;
-}
-
-function SlideTitleOverlay({
-  brand,
-  title,
-  description,
-  infoControl,
-  blogMode = false,
-}: {
-  brand?: string;
-  title?: string;
-  description?: string;
-  infoControl?: ReactNode;
-  blogMode?: boolean;
-}) {
-  if (!brand && !title && !description && !infoControl) return null;
-  return (
-    <div
-      className={`vp-case-carousel__overlay${
-        description ? ' has-description' : ''
-      }${blogMode ? ' vp-case-carousel__overlay--blog' : ''}`}
-    >
-      <div className="vp-case-carousel__overlay-scrim" aria-hidden />
-      <div className="vp-case-carousel__overlay-body">
-        {description ? (
-          <p className="vp-case-carousel__info-text">{description}</p>
-        ) : null}
-        {brand || title || infoControl ? (
-          <div className="vp-case-carousel__bottom-bar">
-            {brand || title ? (
-              <div className="vp-case-carousel__title-stack">
-                {brand ? (
-                  <p className="vp-case-carousel__brand">{`●  ${brand}`}</p>
-                ) : null}
-                {title ? (
-                  <p className="vp-case-carousel__title">{title}</p>
-                ) : null}
-              </div>
-            ) : (
-              <span className="vp-case-carousel__title-spacer" aria-hidden />
-            )}
-            {infoControl}
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
 }
 
 function PeekPoster({
@@ -541,32 +497,10 @@ export function PortfolioCaseCarousel({
                       blogMode={blogMode}
                       infoControl={
                         showInfo ? (
-                          <button
-                            type="button"
-                            className={`vp-case-carousel__info-btn${
-                              (isDesktop ? isInfoOpen : descSheetOpen)
-                                ? ' is-open'
-                                : ''
-                            }`}
+                          <CaseInfoButton
+                            open={isDesktop ? isInfoOpen : descSheetOpen}
                             onClick={onInfoToggle}
-                            aria-label={
-                              (isDesktop ? isInfoOpen : descSheetOpen)
-                                ? 'Close info'
-                                : 'More info'
-                            }
-                            aria-expanded={
-                              isDesktop ? isInfoOpen : descSheetOpen
-                            }
-                          >
-                            {(isDesktop ? isInfoOpen : descSheetOpen) ? (
-                              <InfoCloseIcon />
-                            ) : (
-                              <InfoOpenIcon />
-                            )}
-                            <span className="vp-case-carousel__info-label">
-                              info
-                            </span>
-                          </button>
+                          />
                         ) : undefined
                       }
                     />
@@ -591,51 +525,5 @@ export function PortfolioCaseCarousel({
         </BottomSheet>
       ) : null}
     </div>
-  );
-}
-
-function InfoOpenIcon() {
-  return (
-    <svg
-      className="vp-case-carousel__info-icon"
-      viewBox="0 0 24 24"
-      aria-hidden
-      focusable="false"
-    >
-      <circle
-        cx="12"
-        cy="12"
-        r="9.25"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M12 10.75v5.5M12 7.75h.01"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function InfoCloseIcon() {
-  return (
-    <svg
-      className="vp-case-carousel__info-icon"
-      viewBox="0 0 24 24"
-      aria-hidden
-      focusable="false"
-    >
-      <path
-        d="M7.5 7.5 16.5 16.5M16.5 7.5 7.5 16.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="square"
-      />
-    </svg>
   );
 }

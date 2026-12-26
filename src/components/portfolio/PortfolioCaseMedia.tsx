@@ -18,6 +18,7 @@ import type {CaseCarouselBlogTitleOverlay} from '@/components/portfolio/Portfoli
 import {PortfolioVideoEmbed} from '@/components/portfolio/PortfolioVideoEmbed'
 import {
   buildPortfolioCaseSlides,
+  resolveMainCaseDescription,
   type PortfolioCaseSlide,
 } from '@/components/portfolio/prepare-portfolio-case-slides'
 import type {Locale} from '@/i18n/routing'
@@ -45,6 +46,11 @@ type PortfolioCaseMediaProps = {
    * Portfolio case pages omit this.
    */
   blogTitleOverlay?: CaseCarouselBlogTitleOverlay | null
+  /**
+   * Single-video Info button / overlay. Portfolio case pages opt in;
+   * blog heroes omit this so related-case embeds stay unchanged.
+   */
+  showVideoInfo?: boolean
 }
 
 async function PortfolioCaseMediaContent({
@@ -52,6 +58,7 @@ async function PortfolioCaseMediaContent({
   entry,
   caseCarouselSlides: slidesProp,
   blogTitleOverlay = null,
+  showVideoInfo = false,
 }: PortfolioCaseMediaProps) {
   let caseCarouselSlides = slidesProp
   if (caseCarouselSlides === undefined) {
@@ -77,6 +84,18 @@ async function PortfolioCaseMediaContent({
   }
 
   const main = resolveMainPortfolioVideo(entry)
+  let infoDescription: string | undefined
+  if (showVideoInfo) {
+    const phraseRecord = await getPhraseRecord()
+    infoDescription =
+      resolveMainCaseDescription({
+        locale,
+        phrases: phraseRecord,
+        mainVideo: main,
+        description: entry.description,
+        descriptionZh: entry.descriptionZh,
+      }) || undefined
+  }
 
   return (
     <div className="vp-case-video">
@@ -88,6 +107,7 @@ async function PortfolioCaseMediaContent({
         thumbnail={main?.thumbnail}
         featuredImage={entry.featuredImage}
         isMainFilm
+        infoDescription={infoDescription}
       />
     </div>
   )

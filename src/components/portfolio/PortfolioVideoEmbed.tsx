@@ -24,6 +24,7 @@ import type { Locale } from '@/i18n/routing';
 import type { SanityImage } from '@/types/sanity';
 import { LazyVimeoPlayer } from './LazyVimeoPlayer';
 import { LazyXinpianchangPlayer } from './LazyXinpianchangPlayer';
+import { PortfolioSingleVideoInfo } from './PortfolioSingleVideoInfo';
 
 interface PortfolioVideoEmbedProps {
   locale: Locale;
@@ -37,6 +38,11 @@ interface PortfolioVideoEmbedProps {
   featuredImage?: SanityImage;
   /** When true (default), featuredImage may be used as the poster fallback. */
   isMainFilm?: boolean;
+  /**
+   * Locale-resolved Info copy. When set, the player is wrapped with the
+   * carousel Info button / overlay. Omit on blog embeds.
+   */
+  infoDescription?: string;
 }
 
 export async function PortfolioVideoEmbed({
@@ -47,6 +53,7 @@ export async function PortfolioVideoEmbed({
   thumbnail,
   featuredImage,
   isMainFilm = true,
+  infoDescription,
 }: PortfolioVideoEmbedProps) {
   const t = await getTranslations('Portfolio');
 
@@ -69,12 +76,24 @@ export async function PortfolioVideoEmbed({
       ? (vimeoThumbnailUrl(parsed.url) ?? undefined)
       : undefined;
   const posterUrl = sanityPoster ?? providerPoster;
+  const infoCopy = infoDescription?.trim() || '';
 
   if (
     locale === 'zh' &&
     xinpianchangUrl &&
     xinpianchangToEmbedUrl(xinpianchangUrl)
   ) {
+    if (infoCopy) {
+      return (
+        <PortfolioSingleVideoInfo
+          kind="xinpianchang"
+          embedUrl={xinpianchangUrl}
+          posterUrl={posterUrl}
+          portfolioEntryRef={portfolioEntryRef}
+          description={infoCopy}
+        />
+      );
+    }
     return (
       <LazyXinpianchangPlayer
         embedUrl={xinpianchangUrl}
@@ -93,6 +112,17 @@ export async function PortfolioVideoEmbed({
   }
 
   if (parsed?.provider === 'youtube') {
+    if (infoCopy) {
+      return (
+        <PortfolioSingleVideoInfo
+          kind="youtube"
+          videoId={parsed.id}
+          posterUrl={posterUrl}
+          portfolioEntryRef={portfolioEntryRef}
+          description={infoCopy}
+        />
+      );
+    }
     return (
       <LazyYouTubePlayer
         videoId={parsed.id}
@@ -103,6 +133,17 @@ export async function PortfolioVideoEmbed({
   }
 
   if (parsed?.provider === 'vimeo') {
+    if (infoCopy) {
+      return (
+        <PortfolioSingleVideoInfo
+          kind="vimeo"
+          vimeoUrl={parsed.url}
+          posterUrl={posterUrl}
+          portfolioEntryRef={portfolioEntryRef}
+          description={infoCopy}
+        />
+      );
+    }
     return (
       <LazyVimeoPlayer
         vimeoUrl={parsed.url}

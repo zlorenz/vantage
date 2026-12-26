@@ -1,6 +1,7 @@
 /**
  * Single portfolio entry page — case header, video, credits.
- * Campaign description/excerpt stay in Sanity for reuse later; not shown here.
+ * Multi-video slides and single-video Info show locale descriptions;
+ * excerpt stays in Sanity for reuse later.
  */
 
 import type { Metadata } from 'next';
@@ -123,8 +124,8 @@ export default async function PortfolioEntryPage({ params }: Props) {
     phraseRecord,
   );
 
-  // VideoObject only — campaign copy stays off the page. Same-language
-  // excerpt, then that language's meta description, when description is empty.
+  // VideoObject JSON-LD only. Same-language excerpt, then that language's
+  // meta description, when description is empty.
   const localeDescription =
     typedLocale === 'zh' ? entry.descriptionZh : entry.description;
   const videoDescription =
@@ -255,6 +256,7 @@ export default async function PortfolioEntryPage({ params }: Props) {
                   locale={typedLocale}
                   entry={entry}
                   caseCarouselSlides={null}
+                  showVideoInfo
                 />
               </div>
             </div>

@@ -68,6 +68,26 @@ export function isPlayablePortfolioVideo(
 /** @deprecated Use isPlayablePortfolioVideo. */
 export const isPlayableAdditionalVideo = isPlayablePortfolioVideo
 
+/**
+ * Main-film Info copy: the main video's locale description, then the
+ * campaign description. Shared by the carousel and single-video pages.
+ */
+export function resolveMainCaseDescription(args: {
+  locale: Locale
+  phrases?: Record<string, string> | null
+  mainVideo?: Pick<PortfolioVideoFields, 'description' | 'descriptionZh'> | null
+  description?: string | null
+  descriptionZh?: string | null
+}): string {
+  const {locale, phrases, mainVideo, description, descriptionZh} = args
+  return pickLocaleFieldWithPhrases(
+    locale,
+    mainVideo?.description ?? description,
+    mainVideo?.descriptionZh ?? descriptionZh,
+    phrases,
+  ).trim()
+}
+
 /** Original Sanity upload — no width/height downscale. */
 function sanityPosterUrl(
   image?: PortfolioVideoThumbnail | SanityImage | null,
@@ -212,12 +232,13 @@ export async function buildPortfolioCaseSlides(
     mainVideo.videoTitleZh,
     phrases,
   ).trim()
-  const mainDescription = pickLocaleFieldWithPhrases(
+  const mainDescription = resolveMainCaseDescription({
     locale,
-    mainVideo.description ?? description,
-    mainVideo.descriptionZh ?? descriptionZh,
     phrases,
-  ).trim()
+    mainVideo,
+    description,
+    descriptionZh,
+  })
 
   const main = await resolveSlide({
     key: mainVideo._key || 'main',
