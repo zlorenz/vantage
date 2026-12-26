@@ -34,22 +34,26 @@ export const SITEMAP_PAGES_QUERY = defineQuery(`
   }
 `)
 
+/** Same public-entry filter as PORTFOLIO_BY_* archive queries. */
+const SITEMAP_VISIBLE_PORTFOLIO =
+  '_type == "portfolioEntry" && isHidden != true && !defined(trash.trashedAt)';
+
 export const SITEMAP_VIDEO_FORMATS_QUERY = `
-  *[_type == "videoFormat"] | order(title asc) {
+  *[_type == "videoFormat" && count(*[${SITEMAP_VISIBLE_PORTFOLIO} && references(^._id)]) > 0] | order(title asc) {
     "slug": slug.current,
     "slugZh": slugZh.current
   }
 `;
 
 export const SITEMAP_INDUSTRIES_QUERY = `
-  *[_type == "industry"] | order(title asc) {
+  *[_type == "industry" && count(*[${SITEMAP_VISIBLE_PORTFOLIO} && references(^._id)]) > 0] | order(title asc) {
     "slug": slug.current,
     "slugZh": slugZh.current
   }
 `;
 
 export const SITEMAP_MARKETS_QUERY = `
-  *[_type == "market"] | order(title asc) {
+  *[_type == "market" && count(*[${SITEMAP_VISIBLE_PORTFOLIO} && references(^._id)]) > 0] | order(title asc) {
     "slug": slug.current,
     "slugZh": slugZh.current
   }

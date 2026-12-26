@@ -66,6 +66,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale === 'zh' && term.titleZh ? term.titleZh : term.title,
   );
 
+  // Same visibility filter as the archive grid — empty terms stay crawlable
+  // via follow, but should not be indexed.
+  const entries = await sanityClient.fetch<PortfolioGridEntry[]>(
+    PORTFOLIO_BY_VIDEO_FORMAT_QUERY,
+    { termId: term._id },
+  );
+
   return buildPageMetadata({
     locale: locale as Locale,
     enPath: `/video-format/${term.slug}`,
@@ -73,6 +80,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: taxonomyArchiveTitle(title),
     description: taxonomyArchiveMetaDescription(term, locale as Locale),
     type: 'website',
+    robots: entries.length === 0 ? { index: false, follow: true } : undefined,
   });
 }
 

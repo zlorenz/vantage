@@ -65,6 +65,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale === 'zh' && category.titleZh ? category.titleZh : category.title,
   );
 
+  // Same visibility filter as the category archive grid.
+  const posts = await sanityClient.fetch<BlogPostCardData[]>(
+    POSTS_BY_CATEGORY_QUERY,
+    { slug },
+  );
+
   return buildPageMetadata({
     locale: locale as Locale,
     enPath: `/category/${category.slug}`,
@@ -72,6 +78,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: taxonomyArchiveTitle(title),
     description: blogCategoryDescription(title, locale as Locale),
     type: 'website',
+    robots: posts.length === 0 ? { index: false, follow: true } : undefined,
   });
 }
 

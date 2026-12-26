@@ -37,6 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: isZh ? `搜索 | ${SITE_NAME}` : `Search | ${SITE_NAME}`,
     description: isZh ? SEARCH_PAGE_DESCRIPTION_ZH : SEARCH_PAGE_DESCRIPTION,
     type: 'website',
+    robots: { index: false, follow: true },
   });
 }
 
