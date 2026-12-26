@@ -123,6 +123,18 @@ export default async function PortfolioEntryPage({ params }: Props) {
     phraseRecord,
   );
 
+  // VideoObject only — campaign copy stays off the page. Same-language
+  // excerpt, then that language's meta description, when description is empty.
+  const localeDescription =
+    typedLocale === 'zh' ? entry.descriptionZh : entry.description;
+  const videoDescription =
+    (localeDescription ? description : undefined) ||
+    (typedLocale === 'zh' ? entry.excerptZh : entry.excerpt) ||
+    (typedLocale === 'zh'
+      ? entry.seo?.metaDescriptionZh
+      : entry.seo?.metaDescription) ||
+    undefined;
+
   // Live-compile for BreadcrumbList + VideoObject JSON-LD (same dedup path as <title>).
   const title = resolveEntryDocumentTitle(entry, typedLocale, phrases);
 
@@ -188,7 +200,7 @@ export default async function PortfolioEntryPage({ params }: Props) {
         <JsonLd
           data={buildVideoObject({
             title,
-            description,
+            description: videoDescription,
             featuredImage: entry.featuredImage,
             publishedAt: entry.publishedAt,
             vimeoUrl: mainVimeoUrl,

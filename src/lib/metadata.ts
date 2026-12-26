@@ -274,6 +274,18 @@ export function seoDescription(
     descriptionZh?: string | null;
   },
 ): string | undefined {
+  // Chinese pages: stay in Chinese through meta + excerpt before any English.
+  // English pages keep the previous pickSeoLocaleString chain unchanged.
+  if (locale === 'zh') {
+    if (seo?.metaDescriptionZh) return seo.metaDescriptionZh;
+    if (backups?.excerptZh) return backups.excerptZh;
+    if (backups?.descriptionZh) return backups.descriptionZh;
+    if (seo?.metaDescription) return seo.metaDescription;
+    if (!backups) return undefined;
+    if (backups.excerpt) return backups.excerpt;
+    return backups.description ?? undefined;
+  }
+
   const fromSeo = pickSeoLocaleString(
     locale,
     seo?.metaDescription,
