@@ -477,6 +477,14 @@ export function PortfolioCaseCarousel({
                 !blogMode && showChrome && isDesktop && isInfoOpen
                   ? slide.description
                   : undefined;
+              // Crawlable copy for every described slide. Omit only while the
+              // desktop overlay is already showing that same text.
+              const crawlDescription =
+                !blogMode &&
+                Boolean(slide.description?.trim()) &&
+                overlayDescription !== slide.description
+                  ? slide.description
+                  : undefined;
               const brand = showChrome
                 ? blogTitleOverlay?.brandLine?.trim() || undefined
                 : undefined;
@@ -522,6 +530,9 @@ export function PortfolioCaseCarousel({
                         }
                         posterPriority={index === 0}
                       />
+                    ) : null}
+                    {crawlDescription ? (
+                      <p hidden>{crawlDescription}</p>
                     ) : null}
                     <SlideTitleOverlay
                       brand={brand}
