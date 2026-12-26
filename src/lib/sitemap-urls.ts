@@ -30,6 +30,22 @@ export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
+/**
+ * Sitemap `<loc>` / hreflang values only. Next.js interpolates these into XML
+ * without escaping, so a slug such as `govee-texas-a&m` would otherwise make
+ * `/sitemap.xml` invalid. Percent-encode first (`encodeURI` leaves `&` intact),
+ * then escape XML special characters. Do not use this in `absoluteUrl()` —
+ * structured data and blog pages need the raw URL.
+ */
+function sitemapXmlUrl(path: string): string {
+  return encodeURI(absoluteUrl(path))
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 type SitemapEntryOptions = {
   changeFrequency: NonNullable<MetadataRoute.Sitemap[number]['changeFrequency']>;
   priority: number;
@@ -42,14 +58,14 @@ export function bilingualSitemapEntry(
   options: SitemapEntryOptions,
 ): MetadataRoute.Sitemap[number] {
   return {
-    url: absoluteUrl(enPath),
+    url: sitemapXmlUrl(enPath),
     lastModified: options.lastModified,
     changeFrequency: options.changeFrequency,
     priority: options.priority,
     alternates: {
       languages: {
-        en: absoluteUrl(enPath),
-        zh: absoluteUrl(zhPath),
+        en: sitemapXmlUrl(enPath),
+        zh: sitemapXmlUrl(zhPath),
       },
     },
   };
@@ -60,13 +76,13 @@ export function enOnlySitemapEntry(
   options: SitemapEntryOptions,
 ): MetadataRoute.Sitemap[number] {
   return {
-    url: absoluteUrl(enPath),
+    url: sitemapXmlUrl(enPath),
     lastModified: options.lastModified,
     changeFrequency: options.changeFrequency,
     priority: options.priority,
     alternates: {
       languages: {
-        en: absoluteUrl(enPath),
+        en: sitemapXmlUrl(enPath),
       },
     },
   };
