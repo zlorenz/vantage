@@ -122,11 +122,9 @@ export function SiteHeaderNav({
         return;
       }
 
-      // Keep visible while a nav overlay/dropdown is open.
-      if (
-        document.getElementById('vp-navbar') ||
-        document.getElementById('vp-desktop-navbar')
-      ) {
+      // Keep visible while a nav overlay/dropdown is open. Panels stay in
+      // the DOM when closed, so key off the open class rather than presence.
+      if (document.querySelector('#header .vp-nav-panel.is-open')) {
         setHidden(false);
         lastY.current = y;
         return;

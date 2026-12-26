@@ -11,8 +11,11 @@
  *
  * Desktop: Figma 90:39846 right-rail panel (541×636) under the header —
  * numbered links, social cells, Send a Brief CTA + page scrim. Same
- * open/close state machine (mobileOpen / panelMounted / panelVisible +
- * CLOSE_MS).
+ * open/close state machine (mobileOpen / panelVisible + CLOSE_MS).
+ *
+ * Both panels stay in the DOM (including SSR) so crawlers see the nav
+ * links. Closed panels are inert: invisible via CSS, not clickable, not
+ * keyboard-focusable, and hidden from assistive tech.
  */
 
 import {
@@ -111,12 +114,13 @@ export function NavBar({
   closeMenuAria,
 }: NavBarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [panelMounted, setPanelMounted] = useState(false);
   const [panelVisible, setPanelVisible] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const togglerRef = useRef<HTMLButtonElement>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reopenSnapRef = useRef(false);
+  /** True after the first open so the initial closed paint does not run close timing. */
+  const hasOpenedRef = useRef(false);
 
   const navSocials = useMemo(
     () => resolveSiteSocials(siteSettings, NAV_MENU_SOCIAL_ORDER),
@@ -133,7 +137,7 @@ export function NavBar({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  // Mount / unmount panels — shared mobileOpen state for both breakpoints.
+  // Close timing — panels stay mounted; CLOSE_MS still gates reopen-snap.
   useEffect(() => {
     const interruptingClose = !!closeTimerRef.current;
 
@@ -144,29 +148,27 @@ export function NavBar({
 
     if (mobileOpen) {
       if (interruptingClose) reopenSnapRef.current = true;
-      setPanelMounted(true);
+      hasOpenedRef.current = true;
       return;
     }
 
-    if (!panelMounted) return;
+    if (!hasOpenedRef.current) return;
 
     setPanelVisible(false);
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
-      setPanelMounted(false);
       return;
     }
     closeTimerRef.current = setTimeout(() => {
-      setPanelMounted(false);
       closeTimerRef.current = null;
     }, CLOSE_MS);
-  }, [mobileOpen, panelMounted]);
+  }, [mobileOpen]);
 
-  // Reveal after mount paint (0.28s open transition applied via .is-open CSS).
+  // Reveal after paint (0.28s open transition applied via .is-open CSS).
   useEffect(() => {
-    if (!mobileOpen || !panelMounted) return;
+    if (!mobileOpen) return;
 
     const prefersReduced =
       typeof window !== 'undefined' &&
@@ -189,7 +191,7 @@ export function NavBar({
 
     const t = window.setTimeout(() => setPanelVisible(true), 0);
     return () => window.clearTimeout(t);
-  }, [mobileOpen, panelMounted]);
+  }, [mobileOpen]);
 
   useEffect(() => {
     return () => {
@@ -197,15 +199,15 @@ export function NavBar({
     };
   }, []);
 
-  // Lock body scroll for mobile overlay and desktop rail+scrim takeover.
+  // Lock body scroll only while the menu is open (not during the close animation).
   useEffect(() => {
-    if (!panelMounted) return;
+    if (!mobileOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [panelMounted]);
+  }, [mobileOpen]);
 
   // Close on outside tap/click. Exclude the active panel and hamburger.
   // Mobile keeps header chrome interactive (logo / lang); desktop closes on
@@ -310,8 +312,9 @@ export function NavBar({
         </button>
       </div>
 
-      {/* Unpainted click target. Outside clicks also close via pointerdown. */}
-      {panelMounted && !isMobileViewport ? (
+      {/* Unpainted click target. Outside clicks also close via pointerdown.
+          Render only while the menu is open. */}
+      {mobileOpen && !isMobileViewport ? (
         <button
           type="button"
           className={`vp-desktop-nav-scrim${panelVisible ? ' is-open' : ''}`}
@@ -321,116 +324,115 @@ export function NavBar({
         />
       ) : null}
 
-      {/* Desktop right-rail panel (Figma 90:39846) — fixed under header, right:0 */}
-      {panelMounted && !isMobileViewport ? (
-        <div
-          className={`vp-nav-panel vp-desktop-nav-panel${
-            panelVisible ? ' is-open' : ''
-          }`}
-          id="vp-desktop-navbar"
-          role="navigation"
-          aria-label={toggleAria}
-          aria-hidden={!panelVisible}
-        >
-          <ul className="vp-desktop-nav-list m-0 list-none p-0">
-            {items.map((item, index) => (
-              <li key={item.label} className="vp-desktop-nav-item nav-item">
-                <Link
-                  href={item.href}
-                  className="vp-desktop-nav-link"
-                  onClick={closeMenu}
+      {/* Desktop right-rail panel (Figma 90:39846) — always in the DOM for
+          crawlable links; CSS hides it below 992px. */}
+      <div
+        className={`vp-nav-panel vp-desktop-nav-panel${
+          panelVisible ? ' is-open' : ''
+        }`}
+        id="vp-desktop-navbar"
+        role="navigation"
+        aria-label={toggleAria}
+        aria-hidden={!panelVisible}
+        inert={!panelVisible}
+      >
+        <ul className="vp-desktop-nav-list m-0 list-none p-0">
+          {items.map((item, index) => (
+            <li key={item.label} className="vp-desktop-nav-item nav-item">
+              <Link
+                href={item.href}
+                className="vp-desktop-nav-link"
+                onClick={closeMenu}
+              >
+                <NavRailIndexLabel index={index} label={item.label} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        {navSocials.length ? (
+          <ul className="vp-desktop-nav-socials m-0 list-none p-0">
+            {navSocials.map((s) => (
+              <li key={s.key} className="vp-desktop-nav-social">
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={s.label}
+                  aria-label={s.label}
+                  className="vp-desktop-nav-social__link"
                 >
-                  <NavRailIndexLabel index={index} label={item.label} />
-                </Link>
+                  <SocialGlyph
+                    icon={s.icon}
+                    className="vp-desktop-nav-social__icon"
+                  />
+                </a>
               </li>
             ))}
           </ul>
+        ) : null}
 
+        <Link
+          href={briefHref}
+          className="vp-desktop-nav-brief"
+          onClick={closeMenu}
+        >
+          <span className="vp-desktop-nav-brief__label">{briefLabel}</span>
+          <BriefArrowIcon />
+        </Link>
+      </div>
+
+      {/* Mobile full-viewport panel — always in the DOM; CSS hides it at md+. */}
+      <div
+        className={`vp-nav-panel vp-mobile-nav-panel${
+          panelVisible ? ' is-open' : ''
+        }`}
+        id="vp-navbar"
+        aria-hidden={!panelVisible}
+        inert={!panelVisible}
+      >
+        <div className="vp-mobile-nav-panel__inner">
+          <NavSearch alwaysExpanded onSubmitSuccess={closeMenu} />
+          <ul className="vp-mobile-nav-list navbar-nav m-0 w-full list-none p-0">
+            {mobileItems}
+          </ul>
           {navSocials.length ? (
-            <ul className="vp-desktop-nav-socials m-0 list-none p-0">
+            <ul
+              className="vp-mobile-nav-socials vp-mobile-nav-item m-0 list-none p-0"
+              style={staggerStyle(socialStaggerIndex)}
+            >
               {navSocials.map((s) => (
-                <li key={s.key} className="vp-desktop-nav-social">
+                <li key={s.key} className="vp-mobile-nav-social">
                   <a
                     href={s.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     title={s.label}
                     aria-label={s.label}
-                    className="vp-desktop-nav-social__link"
+                    className="vp-mobile-nav-social__link"
                   >
                     <SocialGlyph
                       icon={s.icon}
-                      className="vp-desktop-nav-social__icon"
+                      className="vp-mobile-nav-social__icon"
                     />
                   </a>
                 </li>
               ))}
             </ul>
           ) : null}
-
-          <Link
-            href={briefHref}
-            className="vp-desktop-nav-brief"
-            onClick={closeMenu}
-          >
-            <span className="vp-desktop-nav-brief__label">{briefLabel}</span>
-            <BriefArrowIcon />
-          </Link>
-        </div>
-      ) : null}
-
-      {/* Mobile full-viewport panel — slides behind header chrome (z-50) */}
-      {panelMounted && isMobileViewport ? (
-        <div
-          className={`vp-nav-panel vp-mobile-nav-panel${
-            panelVisible ? ' is-open' : ''
-          }`}
-          id="vp-navbar"
-          aria-hidden={!panelVisible}
-        >
-          <div className="vp-mobile-nav-panel__inner">
-            <NavSearch alwaysExpanded onSubmitSuccess={closeMenu} />
-            <ul className="vp-mobile-nav-list navbar-nav m-0 w-full list-none p-0">
-              {mobileItems}
-            </ul>
-            {navSocials.length ? (
-              <ul
-                className="vp-mobile-nav-socials vp-mobile-nav-item m-0 list-none p-0"
-                style={staggerStyle(socialStaggerIndex)}
-              >
-                {navSocials.map((s) => (
-                  <li key={s.key} className="vp-mobile-nav-social">
-                    <a
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={s.label}
-                      aria-label={s.label}
-                      className="vp-mobile-nav-social__link"
-                    >
-                      <SocialGlyph
-                        icon={s.icon}
-                        className="vp-mobile-nav-social__icon"
-                      />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <div className="vp-mobile-nav-footer">
-              <Link
-                href={briefHref}
-                className="vp-mobile-nav-brief vp-mobile-nav-item"
-                style={staggerStyle(briefStaggerIndex)}
-                onClick={closeMenu}
-              >
-                <span className="vp-mobile-nav-brief__label">{briefLabel}</span>
-                <BriefArrowIcon className="vp-mobile-nav-brief__arrow" />
-              </Link>
-            </div>
+          <div className="vp-mobile-nav-footer">
+            <Link
+              href={briefHref}
+              className="vp-mobile-nav-brief vp-mobile-nav-item"
+              style={staggerStyle(briefStaggerIndex)}
+              onClick={closeMenu}
+            >
+              <span className="vp-mobile-nav-brief__label">{briefLabel}</span>
+              <BriefArrowIcon className="vp-mobile-nav-brief__arrow" />
+            </Link>
           </div>
         </div>
-      ) : null}
+      </div>
     </>
   );
 }

@@ -738,8 +738,7 @@
   padding: 0;
   /* Match desktop rail #0f0f0f (Figma menu foreground) — not --vp-bg. */
   background-color: #0f0f0f;
-  /* Off-screen above viewport; will-change only while mounted
-   * (panel unmounts after close — see NavBar panelMounted / CLOSE_MS).
+  /* Off-screen above viewport while closed (panel stays mounted).
    * translateX(-50%) centers the 100vw breakout; translateY slides. */
   transform: translate(-50%, -100%);
   will-change: transform;
