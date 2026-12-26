@@ -90,6 +90,22 @@ const nextConfig: NextConfig = {
           '/zh/案例/智云-weebill-3s-与-crane-m-3s-便携式视觉叙事-2.0',
         permanent: true,
       }),
+      // Renamed Sanity slugZh values — old /zh/案例/ URLs 404 without these.
+      encodeRedirectRule({
+        source: '/zh/案例/govee-闪耀由govee点亮',
+        destination: '/zh/案例/govee-Govee 点亮空间想象',
+        permanent: true,
+      }),
+      encodeRedirectRule({
+        source: '/zh/案例/ecoflow-river-mini-触手可及的能量',
+        destination: '/zh/案例/ecoflow-river-mini-电力随手可得',
+        permanent: true,
+      }),
+      encodeRedirectRule({
+        source: '/zh/案例/violoop-适用于您PC的AI代理',
+        destination: '/zh/案例/violoop-为你的pc打造的智能助手',
+        permanent: true,
+      }),
       encodeRedirectRule({
         source: '/zh/作品',
         destination: '/zh/工作',
