@@ -22,6 +22,7 @@ import type Player from '@vimeo/player';
 import { extractVimeoId, vimeoPlayerEmbedSrc } from '@/lib/vimeo';
 import { normalizeStoredVideoUrl } from '@/lib/video-url';
 import { trackVideoEvent } from '@/lib/video-events';
+import { createVideoDataLayerSession } from '@/lib/video-datalayer';
 import { MinimalVideoChrome } from '@/components/ui/MinimalVideoChrome';
 
 /** Poster `sizes` for case-study carousel cards (~85vw mobile / ~70vw desktop). */
@@ -123,22 +124,6 @@ async function exitVimeoFullscreen(player: Player): Promise<void> {
   }
 }
 
-function pushVimeoDataLayerEvent(
-  event: 'CE - Vimeo play' | 'CE - Vimeo progress' | 'CE - Vimeo complete',
-  vimeoVideoId: string,
-  progressPercent: number,
-): void {
-  if (typeof window === 'undefined') return;
-
-  const w = window as Window & { dataLayer?: Record<string, unknown>[] };
-  w.dataLayer = w.dataLayer ?? [];
-  w.dataLayer.push({
-    event: event.replace('CE - Vimeo ', 'vp_vimeo_'),
-    vimeo_video_id: vimeoVideoId,
-    progress_percent: progressPercent,
-  });
-}
-
 export function LazyVimeoPlayer({
   vimeoUrl,
   posterUrl,
@@ -168,6 +153,8 @@ export function LazyVimeoPlayer({
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const playerRef = useRef<Player | null>(null);
   const milestonesFiredRef = useRef(new Set<number>());
+  /** GTM once-guards — independent of Sanity `trackVideoEvent` milestone refs. */
+  const dataLayerSessionRef = useRef(createVideoDataLayerSession('vimeo'));
   const startedFromGestureRef = useRef(false);
   const startAtSecondsRef = useRef(startAtSeconds);
   const onTimeUpdateRef = useRef(onTimeUpdate);
@@ -193,6 +180,11 @@ export function LazyVimeoPlayer({
 
   const normalizedUrl = normalizeStoredVideoUrl(vimeoUrl);
   const videoId = extractVimeoId(normalizedUrl);
+
+  // New video on the same mount starts a fresh GTM play/progress/complete set.
+  useEffect(() => {
+    dataLayerSessionRef.current.reset(videoId ?? '');
+  }, [videoId]);
 
   // Poster taps: play() + unmute from the gesture. Lightbox autoPlay: muted
   // autoplay in the embed URL (gesture is gone by the time the SDK is ready).
@@ -284,7 +276,8 @@ export function LazyVimeoPlayer({
 
     const onPlayEvent = () => {
       setClock((clock) => ({...clock, running: true}));
-      pushVimeoDataLayerEvent('CE - Vimeo play', videoId, 0);
+      // Resume after pause fires SDK `play` again — GTM play stays once per mount.
+      dataLayerSessionRef.current.play(videoId);
       trackVideoEvent({
         eventType: 'view_start',
         source: 'vimeo',
@@ -306,13 +299,13 @@ export function LazyVimeoPlayer({
       }));
       onTimeUpdateRef.current?.(data.seconds);
       const progressPercent = Math.round(data.percent * 100);
+      dataLayerSessionRef.current.progress(videoId, progressPercent);
       for (const milestone of PROGRESS_MILESTONES) {
         if (
           progressPercent >= milestone &&
           !milestonesFiredRef.current.has(milestone)
         ) {
           milestonesFiredRef.current.add(milestone);
-          pushVimeoDataLayerEvent('CE - Vimeo progress', videoId, milestone);
           trackVideoEvent({
             eventType: 'milestone',
             milestonePercent: milestone,
@@ -329,7 +322,7 @@ export function LazyVimeoPlayer({
     };
 
     const onEnded = () => {
-      pushVimeoDataLayerEvent('CE - Vimeo complete', videoId, 100);
+      dataLayerSessionRef.current.complete(videoId);
       trackVideoEvent({
         eventType: 'complete',
         source: 'vimeo',

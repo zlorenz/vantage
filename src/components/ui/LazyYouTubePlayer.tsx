@@ -26,6 +26,10 @@ import { flushSync } from 'react-dom';
 import Image from 'next/image';
 import { youTubePosterUrl } from '@/lib/youtube';
 import { trackVideoEvent } from '@/lib/video-events';
+import {
+  createVideoDataLayerSession,
+  videoProgressPercent,
+} from '@/lib/video-datalayer';
 import { MinimalVideoChrome } from '@/components/ui/MinimalVideoChrome';
 import './lazy-youtube-player.css';
 
@@ -200,6 +204,10 @@ export function LazyYouTubePlayer({
   const hasPlayedRef = useRef(false);
   const viewStartFiredRef = useRef(false);
   const completeFiredRef = useRef(false);
+  /** GTM once-guards — independent of Sanity `trackVideoEvent` refs. */
+  const dataLayerSessionRef = useRef(createVideoDataLayerSession('youtube'));
+  /** Last clocks from infoDelivery; messages may send time and duration separately. */
+  const infoDeliveryClockRef = useRef({currentTime: 0, duration: 0});
   const stoppingRef = useRef(false);
   const playerStateRef = useRef<number | null>(null);
   const playbackWatchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -229,6 +237,12 @@ export function LazyYouTubePlayer({
   useEffect(() => {
     setPosterSrc(posterUrl ?? youTubePosterUrl(videoId, 'maxres'));
   }, [videoId, posterUrl]);
+
+  // New video on the same mount starts a fresh GTM play/progress/complete set.
+  useEffect(() => {
+    dataLayerSessionRef.current.reset(videoId);
+    infoDeliveryClockRef.current = {currentTime: 0, duration: 0};
+  }, [videoId]);
 
   useEffect(() => {
     awaitingTapToPlayRef.current = awaitingTapToPlay;
@@ -290,6 +304,8 @@ export function LazyYouTubePlayer({
       if (state === YT_PLAYING) {
         hasPlayedRef.current = true;
         setClock((clock) => ({...clock, running: true}));
+        // Resume after pause reports PLAYING again — GTM play stays once per mount.
+        dataLayerSessionRef.current.play(videoId);
         if (!viewStartFiredRef.current) {
           viewStartFiredRef.current = true;
           trackVideoEvent({
@@ -300,6 +316,10 @@ export function LazyYouTubePlayer({
           });
         }
         return;
+      }
+
+      if (state === YT_ENDED) {
+        dataLayerSessionRef.current.complete(videoId);
       }
 
       if (state === YT_ENDED && !completeFiredRef.current) {
@@ -401,7 +421,11 @@ export function LazyYouTubePlayer({
           typeof info.playerState === 'number'
         ) {
           if (typeof info.currentTime === 'number') {
+            infoDeliveryClockRef.current.currentTime = info.currentTime;
             onTimeUpdateRef.current?.(info.currentTime);
+          }
+          if (typeof info.duration === 'number') {
+            infoDeliveryClockRef.current.duration = info.duration;
           }
           setClock((clock) => ({
             current:
@@ -417,6 +441,18 @@ export function LazyYouTubePlayer({
                   ? false
                   : clock.running,
           }));
+
+          // GTM milestones use the same 25/50/75/90/100 marks as Vimeo.
+          // Skip warm-up ticks before play, and skip while duration is still 0.
+          if (hasPlayedRef.current) {
+            const progressPercent = videoProgressPercent(
+              infoDeliveryClockRef.current.currentTime,
+              infoDeliveryClockRef.current.duration,
+            );
+            if (progressPercent != null) {
+              dataLayerSessionRef.current.progress(videoId, progressPercent);
+            }
+          }
         }
       }
     };
