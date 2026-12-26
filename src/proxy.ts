@@ -150,5 +150,7 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api|_next|_vercel|icon|apple-icon|favicon.ico|.*\\..*).*)'],
+  // Skip real file extensions only (dot + letter + letters/digits at end).
+  // A slug such as `...叙事-2.0` must still run through this proxy.
+  matcher: ['/((?!api|_next|_vercel|icon|apple-icon|favicon.ico|.*\\.[a-zA-Z][a-zA-Z0-9]*$).*)'],
 }
