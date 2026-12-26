@@ -1,11 +1,10 @@
 /**
- * Site typefaces via next/font (self-hosted at build time).
+ * Site typefaces via next/font/local (files in src/assets/fonts).
  *
- * Mona Sans is the body/UI face (Light 300 / Regular 400 / Medium 500 /
- * Bold 700). Default document weight is 300.
- * It includes a `vietnamese` subset, so no separate Vietnamese fallback
- * face is required. next/font exposes it as `--font-vp-body-raw`; the
- * @theme stack token is `--font-vp-sans` (face name, not the raw var).
+ * Mona Sans is the body/UI face (variable 300–700). Default document
+ * weight is 300. The subset includes Vietnamese, so no separate
+ * Vietnamese fallback face is required. next/font exposes it as
+ * `--font-vp-body-raw`; the @theme stack token is `--font-vp-sans`.
  *
  * Special Gothic Expanded One is the display/heading face (Regular 400
  * only — no Bold/Italic files exist). next/font exposes it as
@@ -16,11 +15,8 @@
  * 200–900; display typography requests --font-vp-heading-weight (900) so VN
  * glyphs match Special Gothic’s heavy 400 cut.
  *
- * The heading @theme stack composes from the next/font CSS variables
- * (`--font-vp-heading-raw`, `--font-vp-heading-fallback`) with
- * `adjustFontFallback: false` so size-adjusted Arial is not baked in.
- * Body still uses the face name `"Mona Sans"` directly in `--font-vp-sans`
- * rather than `var(--font-vp-body-raw)`.
+ * Heading and body @theme stacks compose from the next/font CSS variables
+ * with `adjustFontFallback: false` so size-adjusted Arial is not baked in.
  *
  * Do not load these with a CSS @import: Tailwind/Lightning CSS strips
  * external @import urls from the compiled stylesheet, so the face never
@@ -28,14 +24,13 @@
  */
 
 import localFont from 'next/font/local';
-import { Mona_Sans, Special_Gothic_Expanded_One } from 'next/font/google';
 
-export const specialGothicExpandedOne = Special_Gothic_Expanded_One({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['400'],
+export const specialGothicExpandedOne = localFont({
+  src: '../assets/fonts/special-gothic-expanded-one.woff2',
   variable: '--font-vp-heading-raw',
   display: 'swap',
   adjustFontFallback: false,
+  weight: '400',
 });
 
 /** Vietnamese Latin fallback for Special Gothic Expanded One (variable 200–900). */
@@ -47,10 +42,10 @@ export const zalandoSansExpanded = localFont({
   weight: '200 900',
 });
 
-export const monaSans = Mona_Sans({
-  subsets: ['latin', 'latin-ext', 'vietnamese'],
-  weight: ['300', '400', '500', '700'],
+export const monaSans = localFont({
+  src: '../assets/fonts/mona-sans.woff2',
   variable: '--font-vp-body-raw',
   display: 'swap',
   adjustFontFallback: false,
+  weight: '300 700',
 });

@@ -217,12 +217,12 @@ Yellow hover (sitewide `.vp-btn`): `--vp-btn-yellow-hover` = `#ffcb55` (promoted
 
 | Token | Value | Role |
 |---|---|---|
-| `vp-font-sans` / `--font-vp-sans` | `"Mona Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif` | Body / UI (`font-vp-sans`) |
-| `vp-font-heading` / `--font-vp-heading` | `"Special Gothic Expanded One", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif` | Display h1 only (`font-vp-heading`) |
+| `vp-font-sans` / `--font-vp-sans` | `var(--font-vp-body-raw), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif` | Body / UI (`font-vp-sans`) |
+| `vp-font-heading` / `--font-vp-heading` | `var(--font-vp-heading-raw), var(--font-vp-heading-fallback), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif` | Display h1 only (`font-vp-heading`) |
 
-Loaded via `next/font/google` in `src/lib/fonts.ts` (self-hosted at build time). Do not `@import` Google Fonts in CSS — the pipeline strips external `@import` urls. Face names are used directly in the stacks (do not compose from next/font’s size-adjusted CSS variables).
+Loaded via `next/font/local` in `src/lib/fonts.ts` from files in `src/assets/fonts/`. Do not `@import` Google Fonts in CSS — the pipeline strips external `@import` urls. Stacks compose from the next/font CSS variables; `adjustFontFallback: false` keeps size-adjusted Arial out of those variables.
 
-CJK (Chinese) has no separate font token: both faces are latin/latin-ext (Mona also loads `vietnamese`); CJK glyphs fall through to the system stack.
+CJK (Chinese) has no separate font token: both faces are latin/latin-ext (Mona also includes Vietnamese); CJK glyphs fall through to the system stack. Special Gothic has no Vietnamese coverage, so those heading glyphs fall through to Zalando Sans Expanded.
 
 ### Font Weights Loaded (Mona Sans)
 

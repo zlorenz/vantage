@@ -3,7 +3,7 @@
  * Replaces the v3 @tailwind base / @tailwind components / @tailwind utilities
  * directives — a single import loads all three layers.
  *
- * Mona Sans (body) + Special Gothic Expanded One (headings) via next/font
+ * Mona Sans (body) + Special Gothic Expanded One (headings) via next/font/local
  * (src/lib/fonts.ts). Do not @import Google Fonts here — the CSS pipeline
  * strips external @import urls, so the face would never load.
  * ================================================================ */
@@ -68,10 +68,9 @@
 
   /* Typography — Font Family
    *
-   * Body: use the face name directly — do NOT compose from
-   * var(--font-vp-body-raw). next/font can bake a size-adjusted
-   * local(Arial) into raw variables; composing from them can steal
-   * glyphs / look thin under text-stroke.
+   * Body: compose from var(--font-vp-body-raw). localFont generates its
+   * own family name, so a literal "Mona Sans" would miss the loaded face.
+   * adjustFontFallback: false keeps size-adjusted Arial out of the raw var.
    *
    * Heading: compose from next/font raw + Vietnamese fallback vars
    * (--font-vp-heading-raw / --font-vp-heading-fallback). Those use
@@ -80,7 +79,7 @@
    * come from next/font (src/lib/fonts.ts on <html>).
    */
 
-  --font-vp-sans: "Mona Sans", system-ui, -apple-system, "Segoe UI", Roboto,
+  --font-vp-sans: var(--font-vp-body-raw), system-ui, -apple-system, "Segoe UI", Roboto,
     Arial, sans-serif;
   /* Zalando Sans Expanded (--font-vp-heading-fallback) covers Vietnamese
    * glyphs missing from Special Gothic Expanded One. */
@@ -303,7 +302,7 @@
 
   /* Typography — Font Family — see --font-vp-sans note above */
 
-  --vp-font-sans: "Mona Sans", system-ui, -apple-system, "Segoe UI", Roboto,
+  --vp-font-sans: var(--font-vp-body-raw), system-ui, -apple-system, "Segoe UI", Roboto,
     Arial, sans-serif;
   /* Alias of @theme --font-vp-heading — single source of truth for the stack. */
   --vp-font-heading: var(--font-vp-heading);
