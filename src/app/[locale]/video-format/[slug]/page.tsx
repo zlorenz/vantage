@@ -13,7 +13,7 @@ import { routing, type Locale } from '@/i18n/routing';
 import { permanentRedirect } from '@/i18n/navigation';
 import { decodeHtmlEntities } from '@/lib/decode-html-entities';
 import { pickLocaleFieldWithPhrases } from '@/lib/locale-field';
-import { taxonomyArchiveTitle, taxonomyArchiveMetaDescription, buildPageMetadata } from '@/lib/metadata';
+import { taxonomyArchiveTitle, taxonomyArchiveMetaDescription, buildPageMetadata, resolveMetadataImage } from '@/lib/metadata';
 import { decodePathSlug, expandSlugParam, canonicalSlugForLocale } from '@/lib/path-slug';
 import { sanityClient } from '@/lib/sanity';
 import { getPhraseRecord } from '@/lib/phrase-book';
@@ -35,7 +35,8 @@ import {
   VIDEO_FORMAT_BY_SLUG_QUERY,
   VIDEO_FORMATS_QUERY,
 } from '@/sanity/queries/portfolio';
-import type { PortfolioGridEntry, SanityImage, TaxonomyTerm } from '@/types/sanity';
+import { SITE_SETTINGS_QUERY } from '@/sanity/queries/global';
+import type { PortfolioGridEntry, SanityImage, SiteSettings, TaxonomyTerm } from '@/types/sanity';
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -68,10 +69,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   // Same visibility filter as the archive grid — empty terms stay crawlable
   // via follow, but should not be indexed.
-  const entries = await sanityClient.fetch<PortfolioGridEntry[]>(
-    PORTFOLIO_BY_VIDEO_FORMAT_QUERY,
-    { termId: term._id },
-  );
+  const [entries, siteSettings] = await Promise.all([
+    sanityClient.fetch<PortfolioGridEntry[]>(PORTFOLIO_BY_VIDEO_FORMAT_QUERY, {
+      termId: term._id,
+    }),
+    sanityClient.fetch<SiteSettings | null>(SITE_SETTINGS_QUERY),
+  ]);
 
   return buildPageMetadata({
     locale: locale as Locale,
@@ -79,6 +82,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     zhPath: `/zh/视频格式/${term.slugZh || term.slug}`,
     title: taxonomyArchiveTitle(title),
     description: taxonomyArchiveMetaDescription(term, locale as Locale),
+    // Default share image first; first archive item if Sanity has no default.
+    image: resolveMetadataImage(
+      undefined,
+      siteSettings?.defaultOgImage,
+      entries[0]?.featuredImage,
+    ),
     type: 'website',
     robots: entries.length === 0 ? { index: false, follow: true } : undefined,
   });

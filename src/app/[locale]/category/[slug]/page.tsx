@@ -13,7 +13,7 @@ import { routing, type Locale } from '@/i18n/routing';
 import { permanentRedirect } from '@/i18n/navigation';
 import { decodeHtmlEntities } from '@/lib/decode-html-entities';
 import { pickLocaleFieldWithPhrases } from '@/lib/locale-field';
-import { taxonomyArchiveTitle, blogCategoryDescription, buildPageMetadata } from '@/lib/metadata';
+import { taxonomyArchiveTitle, blogCategoryDescription, buildPageMetadata, resolveMetadataImage } from '@/lib/metadata';
 import { decodePathSlug, expandSlugParam, canonicalSlugForLocale } from '@/lib/path-slug';
 import { getPhraseRecord } from '@/lib/phrase-book';
 import { sanityClient } from '@/lib/sanity';
@@ -34,7 +34,8 @@ import {
   CATEGORY_SLUGS_QUERY,
   POSTS_BY_CATEGORY_QUERY,
 } from '@/sanity/queries/blog';
-import type { BlogPostCard as BlogPostCardData, CategoryTerm } from '@/types/sanity';
+import { SITE_SETTINGS_QUERY } from '@/sanity/queries/global';
+import type { BlogPostCard as BlogPostCardData, CategoryTerm, SiteSettings } from '@/types/sanity';
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -66,10 +67,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   );
 
   // Same visibility filter as the category archive grid.
-  const posts = await sanityClient.fetch<BlogPostCardData[]>(
-    POSTS_BY_CATEGORY_QUERY,
-    { slug },
-  );
+  const [posts, siteSettings] = await Promise.all([
+    sanityClient.fetch<BlogPostCardData[]>(POSTS_BY_CATEGORY_QUERY, { slug }),
+    sanityClient.fetch<SiteSettings | null>(SITE_SETTINGS_QUERY),
+  ]);
 
   return buildPageMetadata({
     locale: locale as Locale,
@@ -77,6 +78,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     zhPath: `/zh/类别/${category.slugZh || category.slug}`,
     title: taxonomyArchiveTitle(title),
     description: blogCategoryDescription(title, locale as Locale),
+    // Default share image first; first archive post if Sanity has no default.
+    image: resolveMetadataImage(
+      undefined,
+      siteSettings?.defaultOgImage,
+      posts[0]?.featuredImage,
+    ),
     type: 'website',
     robots: posts.length === 0 ? { index: false, follow: true } : undefined,
   });
