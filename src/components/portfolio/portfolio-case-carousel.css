@@ -275,6 +275,11 @@
 .vp-case-video__info {
   position: absolute;
   inset: 0;
+  /* Same overlay insets as .vp-case-carousel — that token lives on the
+   * carousel root, so the single-video wrapper must set it itself.
+   * 2.5rem matches the 40px gap under the 48px Info chip in the 128px bar. */
+  --vp-case-overlay-pad-x: 2.5rem;
+  --vp-case-overlay-pad-bottom: 2.5rem;
 }
 
 .vp-case-video__info > .aspect-video {
@@ -517,6 +522,17 @@
  * narrower than the row so the next poster peeks; single embeds stay 16:9.
  */
 @media (max-width: 575.98px) {
+  .vp-case-shell .vp-case-video__info {
+    --vp-case-overlay-pad-x: var(
+      --vp-candidate-portfolio-case-mobile-overlay-pad,
+      16px
+    );
+    --vp-case-overlay-pad-bottom: var(
+      --vp-candidate-portfolio-case-mobile-overlay-pad,
+      16px
+    );
+  }
+
   .vp-case-shell .vp-case-carousel {
     --vp-case-overlay-pad-x: var(
       --vp-candidate-portfolio-case-mobile-overlay-pad,
