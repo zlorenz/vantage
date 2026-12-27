@@ -54,6 +54,60 @@ export function taxonomyArchiveTitle(termTitle: string): string {
   return `${termTitle} | ${SITE_NAME}`;
 }
 
+/** English document titles for industry archive pages, keyed by English slug. */
+const INDUSTRY_ARCHIVE_EN_TITLES: Record<string, string> = {
+  tech: 'Tech Commercials & Product Videos',
+  electronics: 'Consumer Electronics Commercials',
+  'ai-robotics': 'AI & Robotics Video Production',
+  drones: 'Commercials for Drone Brands',
+  fmcg: 'FMCG Commercial Production',
+  finance: 'Finance & Fintech Video Production',
+  automotive: 'Automotive Commercial Production',
+  hospitality: 'Hotel & Travel Video Production',
+  'beauty-cosmetics': 'Beauty Commercial Production',
+  fashion: 'Fashion & Sportswear Commercials',
+};
+
+/** English document titles for video-format archive pages, keyed by English slug. */
+const VIDEO_FORMAT_ARCHIVE_EN_TITLES: Record<string, string> = {
+  'commercial-spot': 'TV Commercial (TVC) Production',
+  'product-video': 'Product Launch Video Production',
+  'brand-film': 'Brand Film Production',
+  'branded-documentary': 'Branded Documentary Production',
+  'key-visuals': 'Key Visual & Product Photography',
+};
+
+/** English document titles for market archive pages, keyed by English slug. */
+const MARKET_ARCHIVE_EN_TITLES: Record<string, string> = {
+  china: 'Video Production for Chinese Brands',
+  vietnam: 'TV Commercials for the Vietnam Market',
+  usa: 'Video Production for US Brands',
+  taiwan: 'Video Production for Taiwanese Brands',
+  singapore: 'Video Production for Singapore Brands',
+};
+
+const TAXONOMY_ARCHIVE_EN_TITLES = {
+  industry: INDUSTRY_ARCHIVE_EN_TITLES,
+  videoFormat: VIDEO_FORMAT_ARCHIVE_EN_TITLES,
+  market: MARKET_ARCHIVE_EN_TITLES,
+} as const;
+
+/**
+ * Document <title> for industry / format / market archives.
+ * English uses the mapped phrase when the slug is listed; otherwise the term
+ * title. Chinese keeps the existing term-title pattern.
+ */
+export function taxonomyArchiveDocumentTitle(
+  kind: keyof typeof TAXONOMY_ARCHIVE_EN_TITLES,
+  slug: string,
+  termTitle: string,
+  locale: Locale,
+): string {
+  if (locale === 'zh') return taxonomyArchiveTitle(termTitle);
+  const mapped = TAXONOMY_ARCHIVE_EN_TITLES[kind][slug];
+  return taxonomyArchiveTitle(mapped ?? termTitle);
+}
+
 export function portfolioTaxonomyDescription(
   termTitle: string,
   locale: Locale = 'en',

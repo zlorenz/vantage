@@ -13,7 +13,7 @@ import { routing, type Locale } from '@/i18n/routing';
 import { permanentRedirect } from '@/i18n/navigation';
 import { decodeHtmlEntities } from '@/lib/decode-html-entities';
 import { pickLocaleFieldWithPhrases } from '@/lib/locale-field';
-import { taxonomyArchiveTitle, taxonomyArchiveMetaDescription, buildPageMetadata, resolveMetadataImage } from '@/lib/metadata';
+import { taxonomyArchiveDocumentTitle, taxonomyArchiveMetaDescription, buildPageMetadata, resolveMetadataImage } from '@/lib/metadata';
 import { decodePathSlug, expandSlugParam, canonicalSlugForLocale } from '@/lib/path-slug';
 import { sanityClient } from '@/lib/sanity';
 import { getPhraseRecord } from '@/lib/phrase-book';
@@ -80,7 +80,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale: locale as Locale,
     enPath: `/video-format/${term.slug}`,
     zhPath: `/zh/视频格式/${term.slugZh || term.slug}`,
-    title: taxonomyArchiveTitle(title),
+    title: taxonomyArchiveDocumentTitle('videoFormat', term.slug, title, locale as Locale),
     description: taxonomyArchiveMetaDescription(term, locale as Locale),
     // Default share image first; first archive item if Sanity has no default.
     image: resolveMetadataImage(
