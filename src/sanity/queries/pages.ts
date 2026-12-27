@@ -263,11 +263,16 @@ export const AWARDS_PAGE_QUERY = defineQuery(`
       year,
       url,
       credit,
-      portfolioEntry->{
-        _id,
-        "slug": slug.current,
-        "slugZh": slugZh.current
-      }
+      // Drop hidden or trashed projects so the film heading cannot link to them.
+      "portfolioEntry": select(
+        defined(portfolioEntry) &&
+        portfolioEntry->isHidden != true &&
+        !defined(portfolioEntry->trash.trashedAt) => portfolioEntry->{
+          _id,
+          "slug": slug.current,
+          "slugZh": slugZh.current
+        }
+      )
     }
   }
 `)

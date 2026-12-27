@@ -1,11 +1,9 @@
 /**
- * Awards page — hero, body intro, and a list of award entries.
+ * Awards page — hero, body intro, and awards grouped by film.
  *
- * Mirrors the our-industry page structure (PAGE_META_FIELDS +
- * PAGE_CONTENT_FIELDS against the `awards` page doc). Award entries render
- * at standard content-section weight (not the buried/low-weight treatment)
- * since this is real page content once populated with actual results —
- * currently placeholder/invented entries pending real award data.
+ * Award entries come from page.awardItems on the `awards` doc. Films keep
+ * the order of first appearance in Sanity. Items without filmTitle still
+ * render so incomplete CMS rows cannot break the page.
  */
 
 import type { Metadata } from 'next';
@@ -14,6 +12,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { PageHero } from '@/components/ui/PageHero';
 import { PortableTextContent } from '@/components/ui/PortableTextContent';
 import { SectionWrapper } from '@/components/ui/SectionWrapper';
+import { Link } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
 import { pickLocaleFieldWithPhrases } from '@/lib/locale-field';
 import { pageTitle, seoDescription, resolveMetadataImage, buildPageMetadata, seoMetaTitle } from '@/lib/metadata';
@@ -27,6 +26,17 @@ import type { AWARDS_PAGE_QUERY_RESULT } from '@/sanity/sanity.types';
 
 type Props = {
   params: Promise<{ locale: string }>;
+};
+
+type AwardItem = NonNullable<
+  NonNullable<AWARDS_PAGE_QUERY_RESULT>['awardItems']
+>[number];
+
+type AwardFilmGroup = {
+  /** Stable React key — film title, or the item key when filmTitle is missing. */
+  key: string;
+  filmTitle: string | null;
+  items: AwardItem[];
 };
 
 export function generateStaticParams() {
@@ -57,6 +67,102 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+/**
+ * Group awards by filmTitle in first-seen Sanity order.
+ * Rows without filmTitle stay as their own groups so the page still renders.
+ */
+function groupAwardItems(items: AwardItem[]): AwardFilmGroup[] {
+  const groups: AwardFilmGroup[] = [];
+  const indexByFilmTitle = new Map<string, number>();
+
+  for (const item of items) {
+    const filmTitle = item.filmTitle?.trim() || null;
+    if (!filmTitle) {
+      groups.push({
+        key: item._key,
+        filmTitle: null,
+        items: [item],
+      });
+      continue;
+    }
+
+    const existingIndex = indexByFilmTitle.get(filmTitle);
+    if (existingIndex == null) {
+      indexByFilmTitle.set(filmTitle, groups.length);
+      groups.push({
+        key: filmTitle,
+        filmTitle,
+        items: [item],
+      });
+      continue;
+    }
+
+    groups[existingIndex].items.push(item);
+  }
+
+  return groups;
+}
+
+/** First visible linked project in the group, if any award points at one. */
+function groupProject(group: AwardFilmGroup): AwardItem['portfolioEntry'] {
+  for (const item of group.items) {
+    if (item.portfolioEntry?.slug) return item.portfolioEntry;
+  }
+  return null;
+}
+
+function AwardRow({
+  item,
+  locale,
+}: {
+  item: AwardItem;
+  locale: Locale;
+}) {
+  const title =
+    (locale === 'zh' && item.titleZh ? item.titleZh : item.title) ?? '';
+  const category =
+    (locale === 'zh' && item.categoryZh ? item.categoryZh : item.category) ??
+    '';
+  const organization = item.organization?.trim() || '';
+  const credit = item.credit?.trim() || '';
+  const url = item.url?.trim() || '';
+
+  return (
+    <li className="border-t border-vp-border-soft py-4 first:border-t-0 first:pt-0">
+      {title ? (
+        <p className="m-0 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading">
+          {title}
+        </p>
+      ) : null}
+      {category ? (
+        <p className="mt-1 mb-0 text-sm font-light text-vp-text-muted">{category}</p>
+      ) : null}
+      {organization ? (
+        <p className="mt-1 mb-0 text-sm font-light text-vp-text-muted">
+          {url ? (
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-vp-link no-underline transition-colors duration-vp-default hover:text-vp-link-hover"
+            >
+              {organization}
+            </a>
+          ) : (
+            organization
+          )}
+        </p>
+      ) : null}
+      {item.year != null ? (
+        <p className="mt-1 mb-0 text-sm font-light text-vp-text-muted">{item.year}</p>
+      ) : null}
+      {credit ? (
+        <p className="mt-2 mb-0 text-xs font-light text-vp-text-soft">{credit}</p>
+      ) : null}
+    </li>
+  );
+}
+
 export default async function AwardsPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -78,6 +184,7 @@ export default async function AwardsPage({ params }: Props) {
   const pageTitleLabel = pickLocaleFieldWithPhrases(typedLocale, page.title, page.titleZh, phrases);
   const pageUrl = staticPageUrl(typedLocale, '/awards', '/zh/awards');
   const awardItems = page.awardItems ?? [];
+  const filmGroups = groupAwardItems(awardItems);
 
   return (
     <>
@@ -95,28 +202,46 @@ export default async function AwardsPage({ params }: Props) {
         </div>
       </SectionWrapper>
 
-      {awardItems.length ? (
+      {filmGroups.length ? (
         <SectionWrapper borderTop fullBleed={true}>
-          <div className="container-fluid mx-auto max-w-[1200px] px-3 md:px-4">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {awardItems.map((item) => {
-                const title =
-                  (typedLocale === 'zh' && item.titleZh ? item.titleZh : item.title) ?? '';
-                const category =
-                  (typedLocale === 'zh' && item.categoryZh ? item.categoryZh : item.category) ??
-                  '';
+          <div className="container-fluid mx-auto max-w-[900px] px-3 md:px-4">
+            <div className="flex flex-col gap-12">
+              {filmGroups.map((group) => {
+                const project = groupProject(group);
+                const projectSlug =
+                  typedLocale === 'zh'
+                    ? project?.slugZh || project?.slug
+                    : project?.slug;
+
                 return (
-                  <div
-                    key={item._key}
-                    className="border border-vp-border-soft p-6"
-                  >
-                    <h3 className="mb-2 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading">
-                      {title}
-                    </h3>
-                    <p className="m-0 text-sm font-light text-vp-text-muted">
-                      {[category, item.year].filter(Boolean).join(' — ')}
-                    </p>
-                  </div>
+                  <section key={group.key}>
+                    {group.filmTitle ? (
+                      <h2 className="mb-4 font-vp-heading text-xl font-bold uppercase leading-tight tracking-vp-heading">
+                        {projectSlug ? (
+                          <Link
+                            href={{
+                              pathname: '/portfolio/[slug]',
+                              params: { slug: projectSlug },
+                            }}
+                            className="text-vp-text no-underline transition-colors duration-vp-default hover:text-vp-link"
+                          >
+                            {group.filmTitle}
+                          </Link>
+                        ) : (
+                          group.filmTitle
+                        )}
+                      </h2>
+                    ) : null}
+                    <ul className="m-0 list-none p-0">
+                      {group.items.map((item) => (
+                        <AwardRow
+                          key={item._key}
+                          item={item}
+                          locale={typedLocale}
+                        />
+                      ))}
+                    </ul>
+                  </section>
                 );
               })}
             </div>
