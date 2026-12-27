@@ -197,7 +197,35 @@
   "OurIndustry": {
     "industriesHeading": "Industries",
     "marketsHeading": "Markets",
-    "videoFormatsHeading": "Formats"
+    "videoFormatsHeading": "Formats",
+    "terms": {
+      "industry": {
+        "tech": "Launch films and campaigns for hardware and software brands, including DJI, Bambu Lab, Govee and YouTube.",
+        "electronics": "Phones, cameras, lighting and home power for realme, OnePlus, Govee, EcoFlow and more.",
+        "ai-robotics": "Robot vacuums, robot mowers, 3D printers and AI devices, for Roborock, Mammotion and Bambu Lab.",
+        "drones": "Films about drones and the people who fly them, for DJI and BRINC.",
+        "fmcg": "Food, drink and household brands, including Coca-Cola, Lay's, Aquafina and Vinamilk.",
+        "finance": "Banks and crypto platforms, including Techcombank, TPBank, Bitget and MEXC.",
+        "automotive": "Films for Hyundai and Toyota, plus car tech from Parksible.",
+        "hospitality": "Hotels and destinations, including Banyan Tree, Westin and Visit Maldives.",
+        "beauty-cosmetics": "Beauty tech for Ulike.",
+        "fashion": "Sportswear for ASICS."
+      },
+      "videoFormat": {
+        "commercial-spot": "Commercials for TV and online, from Old Spice and Lay's to OnePlus and Govee.",
+        "product-video": "Launch films that show what a product does and why it matters.",
+        "brand-film": "Films about who a brand is, not just what it sells.",
+        "branded-documentary": "True stories told for brands, including Fujifilm, Hyundai and DJI.",
+        "key-visuals": "Campaign stills and product photography, often shot alongside the film."
+      },
+      "market": {
+        "china": "Chinese brands launching at home and abroad, including DJI, Roborock, realme and OnePlus.",
+        "vietnam": "Campaigns for the Vietnamese market, including Techcombank, Vinamilk and Aquafina.",
+        "usa": "Work for the American market, including BRINC, Westin and Fujifilm.",
+        "taiwan": "Computer and monitor campaigns for ASUS and MSI.",
+        "singapore": "Bitget, MEXC and Banyan Tree."
+      }
+    }
   },
   "OurCompany": {
     "leadershipHeading": "Leadership",

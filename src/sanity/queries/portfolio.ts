@@ -369,3 +369,71 @@ export const ALL_CREDIT_IDENTITIES_QUERY = `
   }
 `;
 
+/**
+ * Same public-entry filter as SITEMAP_INDUSTRIES_QUERY and the archive grids.
+ * Terms with no visible project are omitted from the Our Industry overview.
+ */
+const OUR_INDUSTRY_VISIBLE_PORTFOLIO =
+  '_type == "portfolioEntry" && isHidden != true && !defined(trash.trashedAt)';
+
+/** Card fields for the four most recent films under each overview term. */
+const OUR_INDUSTRY_FILM_FIELDS = `
+  _id,
+  "slug": slug.current,
+  "slugZh": slugZh.current,
+  displayTitleParts{
+    brandName,
+    productName,
+    campaignTitle,
+    brandNameZh,
+    productNameZh,
+    campaignTitleZh
+  },
+  thumbTitleOverride,
+  thumbTitleOverrideZh,
+  featuredImage,
+  isHidden
+`;
+
+/** Shared term + four-film projection for Our Industry overview queries. */
+const OUR_INDUSTRY_TERM_PROJECTION = `
+  _id,
+  title,
+  titleZh,
+  "slug": slug.current,
+  "slugZh": slugZh.current,
+  "films": *[${OUR_INDUSTRY_VISIBLE_PORTFOLIO} && references(^._id)]
+    | order(publishedAt desc, title asc) [0...4] {
+    ${OUR_INDUSTRY_FILM_FIELDS}
+  }
+`;
+
+/**
+ * Industries with at least one visible project, each with its four newest films.
+ * One request for the whole Industries section — not one request per term.
+ */
+export const OUR_INDUSTRY_INDUSTRIES_QUERY = defineQuery(`
+  *[_type == "industry" && count(*[${OUR_INDUSTRY_VISIBLE_PORTFOLIO} && references(^._id)]) > 0] {
+    ${OUR_INDUSTRY_TERM_PROJECTION}
+  }
+`);
+
+/**
+ * Video formats with at least one visible project, each with its four newest films.
+ */
+export const OUR_INDUSTRY_VIDEO_FORMATS_QUERY = defineQuery(`
+  *[_type == "videoFormat" && count(*[${OUR_INDUSTRY_VISIBLE_PORTFOLIO} && references(^._id)]) > 0] {
+    ${OUR_INDUSTRY_TERM_PROJECTION}
+  }
+`);
+
+/**
+ * Markets with at least one visible project, each with its four newest films.
+ */
+export const OUR_INDUSTRY_MARKETS_QUERY = defineQuery(`
+  *[_type == "market" && count(*[${OUR_INDUSTRY_VISIBLE_PORTFOLIO} && references(^._id)]) > 0] {
+    ${OUR_INDUSTRY_TERM_PROJECTION}
+  }
+`);
+
+
