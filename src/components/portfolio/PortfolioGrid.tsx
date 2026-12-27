@@ -1,13 +1,14 @@
 'use client';
 
 /**
- * PortfolioGrid — filter bar, client-side filtering, and infinite scroll.
+ * PortfolioGrid — filter bar and client-side filtering for taxonomy archives.
  *
- * Receives all entries as props from SSG parent pages. Filtering and
- * pagination happen in memory — no API calls.
+ * Receives all entries as props from the archive pages. Every matching film
+ * is rendered in the HTML so crawlers can follow the full set of project
+ * links. Filtering happens in memory — no API calls.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { decodeHtmlEntities } from '@/lib/decode-html-entities';
@@ -218,7 +219,6 @@ export function PortfolioGrid({
   const t = useTranslations('Filters');
   const searchParams = useSearchParams();
   const filterBarRef = useRef<HTMLDivElement>(null);
-  const sentinelRef = useRef<HTMLDivElement>(null);
 
   const presetFormat = presetFilters?.format ?? '';
   const presetIndustry = presetFilters?.industry ?? '';
@@ -262,12 +262,6 @@ export function PortfolioGrid({
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, [presetFormat, presetIndustry, presetMarket]);
-
-  const filterSignature = [
-    publicFilters.format,
-    publicFilters.industry,
-    publicFilters.market,
-  ].join('|');
 
   const filteredEntries = useMemo(
     () =>
@@ -314,51 +308,6 @@ export function PortfolioGrid({
       ),
     [entries, publicFilters, markets, locale, phrases, publicPresets],
   );
-
-  const [visibleCount, setVisibleCount] = useState(PER_PAGE);
-  const [loading, setLoading] = useState(false);
-  const loadingRef = useRef(false);
-
-  useEffect(() => {
-    setVisibleCount(PER_PAGE);
-  }, [filterSignature, entries]);
-
-  const visibleEntries = filteredEntries.slice(0, visibleCount);
-  const hasMore = visibleCount < filteredEntries.length;
-
-  const loadMore = useCallback(() => {
-    setVisibleCount((prev) => {
-      if (prev >= filteredEntries.length) return prev;
-      return Math.min(prev + PER_PAGE, filteredEntries.length);
-    });
-  }, [filteredEntries.length]);
-
-  // Clear loading flag once the new batch has been committed.
-  useEffect(() => {
-    loadingRef.current = false;
-    setLoading(false);
-  }, [visibleCount]);
-
-  // Re-attach observer after each batch so a still-visible sentinel triggers
-  // the next load (IntersectionObserver only fires on crossing changes).
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel || !hasMore) return;
-
-    const observer = new IntersectionObserver(
-      (observerEntries) => {
-        if (!observerEntries.some((e) => e.isIntersecting)) return;
-        if (loadingRef.current) return;
-        loadingRef.current = true;
-        setLoading(true);
-        loadMore();
-      },
-      { rootMargin: '1200px 0px', threshold: 0 },
-    );
-
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [hasMore, loadMore, visibleCount]);
 
   // Keep the filter bar visible after a filter change: only scroll when the
   // bar sits outside the comfortable viewport zone (fixed navbar covers the
@@ -500,9 +449,9 @@ export function PortfolioGrid({
           ) : null}
         </div>
       </div>
-      {visibleEntries.length > 0 ? (
+      {filteredEntries.length > 0 ? (
         <div id="vp-portfolio-grid" className="vp-portfolio-gallery">
-          {visibleEntries.map((entry, index) => (
+          {filteredEntries.map((entry, index) => (
             <PortfolioCard
               key={entry._id}
               entry={entry}
@@ -517,14 +466,6 @@ export function PortfolioGrid({
           {t('empty')}
         </p>
       )}
-      <div
-        id="vp-load-more"
-        ref={sentinelRef}
-        className={hasMore ? (loading ? 'loading' : '') : 'is-done'}
-        aria-hidden={!hasMore}
-      >
-        {hasMore && loading ? <div className="vp-load-spinner" /> : null}
-      </div>
     </>
   );
 }
