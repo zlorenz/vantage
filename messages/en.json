@@ -230,7 +230,23 @@
   "OurCompany": {
     "leadershipHeading": "Leadership",
     "corporateDetailsHeading": "Corporate Details",
-    "corporateDetailsBody": "Company registration, headquarters, and legal details — to be finalized."
+    "corporateDetailsBody": "Company registration, headquarters, and legal details — to be finalized.",
+    "corporateDetailsIntro": "Vantage Pictures operates through two companies. Top Boy Limited, in Hong Kong, is our primary company and is registered under the business name Vantage Pictures. Vantage Pictures Company Limited, in Ho Chi Minh City, handles projects for clients in Vietnam.",
+    "hongKongHeading": "Hong Kong",
+    "vietnamHeading": "Vietnam",
+    "legalNameLabel": "Legal name",
+    "registeredBusinessNameLabel": "Registered business name",
+    "companyTypeLabel": "Company type",
+    "incorporatedLabel": "Incorporated",
+    "businessRegistrationNumberLabel": "Business registration number",
+    "companyNumberLabel": "Company number",
+    "natureOfBusinessLabel": "Nature of business",
+    "registeredAddressLabel": "Registered address",
+    "vietnameseNameLabel": "Vietnamese name",
+    "registeredLabel": "Registered",
+    "companyCodeAndTaxIdLabel": "Company code and tax ID",
+    "registeredActivitiesLabel": "Registered activities",
+    "officeLabel": "Office"
   },
   "Portfolio": {
     "noVideo": "No video embed found for this portfolio item."

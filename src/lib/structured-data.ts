@@ -7,6 +7,15 @@
 import { stegaClean } from '@sanity/client/stega';
 import type { SanityImageSource } from '@sanity/image-url';
 import type { Locale } from '@/i18n/routing';
+import {
+  HONG_KONG_COMPANY,
+  HONG_KONG_OFFICE_ADDRESS,
+  OFFICE_ADDRESS,
+  ORGANIZATION_ID,
+  VIETNAM_COMPANY,
+  VIETNAM_COMPANY_ID,
+  VIETNAM_OFFICE_ADDRESS,
+} from '@/lib/company-entities';
 import { decodeHtmlEntities } from '@/lib/decode-html-entities';
 import { sanityClient, urlForImage } from '@/lib/sanity';
 import {
@@ -21,20 +30,12 @@ import { parseVideoUrl } from '@/lib/video-url';
 import { ORGANIZATION_SCHEMA_DATA_QUERY } from '@/sanity/queries/global';
 import type { CrewCredit, SanityImage, SeoFields } from '@/types/sanity';
 
-const ORGANIZATION_ID = 'https://vantage.pictures/#organization';
 const WEBSITE_ID = 'https://vantage.pictures/#website';
 const ORGANIZATION_LOGO = {
   '@type': 'ImageObject' as const,
   url: 'https://vantage.pictures/brand/vantage-logo-512.png',
   width: 512,
   height: 512,
-};
-
-const OFFICE_ADDRESS = {
-  '@type': 'PostalAddress' as const,
-  streetAddress: '67/26 Hoàng Hoa Thám, Gia Định',
-  addressLocality: 'Ho Chi Minh City',
-  addressCountry: 'VN',
 };
 
 export interface BreadcrumbItem {
@@ -357,7 +358,19 @@ export function buildOrganization(input: OrganizationSchemaInput) {
         ...(areaServed ? { areaServed } : {}),
         ...(knowsAbout ? { knowsAbout } : {}),
         ...(founder ? { founder } : {}),
-        address: OFFICE_ADDRESS,
+        address: [VIETNAM_OFFICE_ADDRESS, HONG_KONG_OFFICE_ADDRESS],
+        identifier: [
+          {
+            '@type': 'PropertyValue',
+            name: 'Hong Kong Business Registration Number',
+            value: HONG_KONG_COMPANY.businessRegistrationNumber,
+          },
+          {
+            '@type': 'PropertyValue',
+            name: 'Hong Kong Company Number',
+            value: HONG_KONG_COMPANY.companyNumber,
+          },
+        ],
         sameAs: [
           'https://www.facebook.com/vantagepictures',
           'https://www.instagram.com/vantage.pictures/',
@@ -584,6 +597,25 @@ export function buildCollectionPage(input: CollectionPageInput) {
     url: absoluteUrl(input.url),
     inLanguage: schemaLanguage(locale),
     isPartOf: { '@id': WEBSITE_ID },
+  };
+}
+
+/**
+ * Vietnam operating company. Emitted only on /our-company, alongside the
+ * main Organization. Linked with brand, not parent/subOrganization.
+ */
+export function buildVietnamCompany() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': VIETNAM_COMPANY_ID,
+    name: VIETNAM_COMPANY.legalName,
+    legalName: VIETNAM_COMPANY.legalName,
+    alternateName: [VIETNAM_COMPANY.vietnameseName, VIETNAM_COMPANY.alternateName],
+    foundingDate: VIETNAM_COMPANY.foundingDate,
+    taxID: VIETNAM_COMPANY.taxId,
+    address: VIETNAM_OFFICE_ADDRESS,
+    brand: { '@id': ORGANIZATION_ID },
   };
 }
 

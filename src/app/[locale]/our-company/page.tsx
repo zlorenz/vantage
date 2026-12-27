@@ -15,12 +15,20 @@ import { PageHero } from '@/components/ui/PageHero';
 import { PortableTextContent } from '@/components/ui/PortableTextContent';
 import { SectionWrapper } from '@/components/ui/SectionWrapper';
 import { routing, type Locale } from '@/i18n/routing';
+import { HONG_KONG_COMPANY, VIETNAM_COMPANY } from '@/lib/company-entities';
 import { pickLocaleFieldWithPhrases } from '@/lib/locale-field';
 import { pageTitle, seoDescription, resolveMetadataImage, buildPageMetadata, seoMetaTitle } from '@/lib/metadata';
 import { pageHeroTitle } from '@/lib/page-hero-titles';
 import { mergeChineseBodyWithEnglishMedia } from '@/lib/portable-text-media';
 import { getPhraseRecord } from '@/lib/phrase-book';
-import { buildBreadcrumbs, homeBreadcrumb, staticPageUrl } from '@/lib/structured-data';
+import {
+  buildBreadcrumbs,
+  buildOrganization,
+  buildVietnamCompany,
+  homeBreadcrumb,
+  loadOrganizationSchemaInput,
+  staticPageUrl,
+} from '@/lib/structured-data';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { sanityFetch } from '@/sanity/lib/live';
 import { ABOUT_FOUNDERS_QUERY, OUR_COMPANY_PAGE_QUERY } from '@/sanity/queries/pages';
@@ -67,10 +75,11 @@ export default async function OurCompanyPage({ params }: Props) {
 
   const typedLocale = locale as Locale;
 
-  const [pageResult, foundersResult, phrases] = await Promise.all([
+  const [pageResult, foundersResult, phrases, organization] = await Promise.all([
     sanityFetch({ query: OUR_COMPANY_PAGE_QUERY }),
     sanityFetch({ query: ABOUT_FOUNDERS_QUERY }),
     getPhraseRecord(),
+    loadOrganizationSchemaInput(typedLocale),
   ]);
   const page = pageResult.data as OUR_COMPANY_PAGE_QUERY_RESULT;
   const aboutFounders = foundersResult.data as ABOUT_FOUNDERS_QUERY_RESULT;
@@ -88,9 +97,17 @@ export default async function OurCompanyPage({ params }: Props) {
   const pageTitleLabel = pickLocaleFieldWithPhrases(typedLocale, page.title, page.titleZh, phrases);
   const pageUrl = staticPageUrl(typedLocale, '/our-company', '/zh/our-company');
   const t = await getTranslations('OurCompany');
+  // Chinese labels are not written yet — hide the facts until they exist.
+  const showCorporateDetails =
+    t.has('corporateDetailsIntro') &&
+    t.has('hongKongHeading') &&
+    t.has('vietnamHeading') &&
+    t.has('legalNameLabel');
 
   return (
     <>
+      <JsonLd data={buildOrganization(organization)} />
+      <JsonLd data={buildVietnamCompany()} />
       <JsonLd
         data={buildBreadcrumbs([
           homeBreadcrumb(typedLocale),
@@ -125,16 +142,104 @@ export default async function OurCompanyPage({ params }: Props) {
         </SectionWrapper>
       ) : null}
 
-      <SectionWrapper borderTop fullBleed={true}>
-        <div className="container-fluid mx-auto max-w-[900px] px-3 md:px-4">
-          <h2 className="mb-4 font-vp-heading text-xl font-bold uppercase leading-tight tracking-vp-heading">
-            {t('corporateDetailsHeading')}
-          </h2>
-          <p className="max-w-[700px] font-light leading-relaxed text-vp-text-muted">
-            {t('corporateDetailsBody')}
-          </p>
-        </div>
-      </SectionWrapper>
+      {showCorporateDetails ? (
+        <SectionWrapper borderTop fullBleed={true}>
+          <div className="container-fluid mx-auto max-w-[900px] px-3 md:px-4">
+            <h2 className="mb-4 font-vp-heading text-xl font-bold uppercase leading-tight tracking-vp-heading">
+              {t('corporateDetailsHeading')}
+            </h2>
+            <p className="mb-10 max-w-[700px] font-light leading-relaxed text-vp-text-muted">
+              {t('corporateDetailsIntro')}
+            </p>
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
+              <div>
+                <h3 className="mb-4 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading">
+                  {t('hongKongHeading')}
+                </h3>
+                <dl className="m-0">
+                  <dt className="text-xs font-light uppercase tracking-vp-heading text-vp-text-soft">
+                    {t('legalNameLabel')}
+                  </dt>
+                  <dd className="mb-3 ml-0 font-light text-vp-text">{HONG_KONG_COMPANY.legalName}</dd>
+                  <dt className="text-xs font-light uppercase tracking-vp-heading text-vp-text-soft">
+                    {t('registeredBusinessNameLabel')}
+                  </dt>
+                  <dd className="mb-3 ml-0 font-light text-vp-text">
+                    {HONG_KONG_COMPANY.registeredBusinessName}
+                  </dd>
+                  <dt className="text-xs font-light uppercase tracking-vp-heading text-vp-text-soft">
+                    {t('companyTypeLabel')}
+                  </dt>
+                  <dd className="mb-3 ml-0 font-light text-vp-text">{HONG_KONG_COMPANY.companyType}</dd>
+                  <dt className="text-xs font-light uppercase tracking-vp-heading text-vp-text-soft">
+                    {t('incorporatedLabel')}
+                  </dt>
+                  <dd className="mb-3 ml-0 font-light text-vp-text">{HONG_KONG_COMPANY.incorporated}</dd>
+                  <dt className="text-xs font-light uppercase tracking-vp-heading text-vp-text-soft">
+                    {t('businessRegistrationNumberLabel')}
+                  </dt>
+                  <dd className="mb-3 ml-0 font-light text-vp-text">
+                    {HONG_KONG_COMPANY.businessRegistrationNumber}
+                  </dd>
+                  <dt className="text-xs font-light uppercase tracking-vp-heading text-vp-text-soft">
+                    {t('companyNumberLabel')}
+                  </dt>
+                  <dd className="mb-3 ml-0 font-light text-vp-text">{HONG_KONG_COMPANY.companyNumber}</dd>
+                  <dt className="text-xs font-light uppercase tracking-vp-heading text-vp-text-soft">
+                    {t('natureOfBusinessLabel')}
+                  </dt>
+                  <dd className="mb-3 ml-0 font-light text-vp-text">
+                    {HONG_KONG_COMPANY.natureOfBusiness}
+                  </dd>
+                  <dt className="text-xs font-light uppercase tracking-vp-heading text-vp-text-soft">
+                    {t('registeredAddressLabel')}
+                  </dt>
+                  <dd className="mb-0 ml-0 font-light text-vp-text">
+                    {HONG_KONG_COMPANY.registeredAddress}
+                  </dd>
+                </dl>
+              </div>
+              <div>
+                <h3 className="mb-4 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading">
+                  {t('vietnamHeading')}
+                </h3>
+                <dl className="m-0">
+                  <dt className="text-xs font-light uppercase tracking-vp-heading text-vp-text-soft">
+                    {t('legalNameLabel')}
+                  </dt>
+                  <dd className="mb-3 ml-0 font-light text-vp-text">{VIETNAM_COMPANY.legalName}</dd>
+                  <dt className="text-xs font-light uppercase tracking-vp-heading text-vp-text-soft">
+                    {t('vietnameseNameLabel')}
+                  </dt>
+                  <dd className="mb-3 ml-0 font-light text-vp-text">{VIETNAM_COMPANY.vietnameseName}</dd>
+                  <dt className="text-xs font-light uppercase tracking-vp-heading text-vp-text-soft">
+                    {t('companyTypeLabel')}
+                  </dt>
+                  <dd className="mb-3 ml-0 font-light text-vp-text">{VIETNAM_COMPANY.companyType}</dd>
+                  <dt className="text-xs font-light uppercase tracking-vp-heading text-vp-text-soft">
+                    {t('registeredLabel')}
+                  </dt>
+                  <dd className="mb-3 ml-0 font-light text-vp-text">{VIETNAM_COMPANY.registered}</dd>
+                  <dt className="text-xs font-light uppercase tracking-vp-heading text-vp-text-soft">
+                    {t('companyCodeAndTaxIdLabel')}
+                  </dt>
+                  <dd className="mb-3 ml-0 font-light text-vp-text">{VIETNAM_COMPANY.taxId}</dd>
+                  <dt className="text-xs font-light uppercase tracking-vp-heading text-vp-text-soft">
+                    {t('registeredActivitiesLabel')}
+                  </dt>
+                  <dd className="mb-3 ml-0 font-light text-vp-text">
+                    {VIETNAM_COMPANY.registeredActivities}
+                  </dd>
+                  <dt className="text-xs font-light uppercase tracking-vp-heading text-vp-text-soft">
+                    {t('officeLabel')}
+                  </dt>
+                  <dd className="mb-0 ml-0 font-light text-vp-text">{VIETNAM_COMPANY.office}</dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </SectionWrapper>
+      ) : null}
     </>
   );
 }
