@@ -247,18 +247,22 @@ export const ABOUT_FOUNDERS_QUERY = defineQuery(`
   }
 `)
 
-/** Awards — meta, body, award entries (placeholder until real award data lands). */
+/** Awards — meta, body, and award entries grouped on the page by filmTitle. */
 export const AWARDS_PAGE_QUERY = defineQuery(`
   *[_type == "page" && slug.current == "awards" && !defined(trash.trashedAt)][0]{
     ${PAGE_META_FIELDS},
     ${PAGE_CONTENT_FIELDS},
     awardItems[]{
       _key,
+      filmTitle,
       title,
       titleZh,
       category,
       categoryZh,
+      organization,
       year,
+      url,
+      credit,
       portfolioEntry->{
         _id,
         "slug": slug.current,

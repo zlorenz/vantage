@@ -1,9 +1,8 @@
 /**
  * awardItem — single award/recognition entry for the Awards page.
  *
- * Additive, isolated to page.awardItems (Awards page only, see
- * hideUnlessPageSlug('awards') in page.ts). Entries are placeholder/invented
- * until real award data is supplied — see AGENTS/commit notes.
+ * Isolated to page.awardItems (Awards page only, see
+ * hideUnlessPageSlug('awards') in page.ts).
  */
 
 import {defineField, defineType} from 'sanity'
@@ -15,10 +14,18 @@ export const awardItem = defineType({
 
   fields: [
     defineField({
+      name: 'filmTitle',
+      title: 'Film Title',
+      type: 'string',
+      description: 'The film name as shown on the Awards page.',
+      validation: (rule) => rule.required(),
+    }),
+
+    defineField({
       name: 'title',
       title: 'Title',
       type: 'string',
-      description: 'Award name (e.g. "Sample Award Category").',
+      description: 'The result, e.g. "Winner", "Platinum", "Finalist".',
       validation: (rule) => rule.required(),
     }),
 
@@ -32,7 +39,7 @@ export const awardItem = defineType({
       name: 'category',
       title: 'Category',
       type: 'string',
-      description: 'Category/discipline the award was given in.',
+      description: 'The award or category name.',
       validation: (rule) => rule.required(),
     }),
 
@@ -43,6 +50,14 @@ export const awardItem = defineType({
     }),
 
     defineField({
+      name: 'organization',
+      title: 'Organization',
+      type: 'string',
+      description: 'Who gave the award.',
+      validation: (rule) => rule.required(),
+    }),
+
+    defineField({
       name: 'year',
       title: 'Year',
       type: 'number',
@@ -50,24 +65,40 @@ export const awardItem = defineType({
     }),
 
     defineField({
+      name: 'url',
+      title: 'URL',
+      type: 'url',
+      description: 'Optional link to the award or the organizer.',
+    }),
+
+    defineField({
+      name: 'credit',
+      title: 'Credit',
+      type: 'string',
+      description:
+        'Optional credit line, e.g. "Agency: CNN Create. Production: Vantage Pictures".',
+    }),
+
+    defineField({
       name: 'portfolioEntry',
       title: 'Linked Project',
       type: 'reference',
       to: [{type: 'portfolioEntry'}],
-      description: 'Optional — link this award to a real project once available.',
+      description: 'Optional — link this award to a project.',
     }),
   ],
 
   preview: {
     select: {
+      filmTitle: 'filmTitle',
       title: 'title',
-      category: 'category',
+      organization: 'organization',
       year: 'year',
     },
-    prepare({title, category, year}) {
+    prepare({filmTitle, title, organization, year}) {
       return {
-        title,
-        subtitle: [category, year].filter(Boolean).join(' — '),
+        title: filmTitle || title,
+        subtitle: [title, organization, year].filter(Boolean).join(' — '),
       }
     },
   },

@@ -318,7 +318,7 @@ export const page = defineType({
       group: 'content',
       of: [{type: 'awardItem'}],
       description:
-        'Awards page only. Entries are placeholder/invented until real award data is supplied.',
+        'Awards page only. Each item is one award for a film: result, category, organization, and year.',
       hidden: hideUnlessPageSlug('awards'),
     }),
 
