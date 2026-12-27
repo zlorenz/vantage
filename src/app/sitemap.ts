@@ -50,6 +50,22 @@ const PAGE_SITEMAP_META: Record<
     priority: 0.6,
     enOnly: true,
   },
+  // Chinese copy for these hubs is not written yet.
+  'our-industry': {
+    changeFrequency: 'monthly',
+    priority: 0.6,
+    enOnly: true,
+  },
+  'our-company': {
+    changeFrequency: 'monthly',
+    priority: 0.6,
+    enOnly: true,
+  },
+  awards: {
+    changeFrequency: 'monthly',
+    priority: 0.6,
+    enOnly: true,
+  },
 };
 
 const PAGE_SITEMAP_ORDER = Object.keys(PAGE_SITEMAP_META);

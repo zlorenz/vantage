@@ -25,7 +25,10 @@ export const SITEMAP_PAGES_QUERY = defineQuery(`
   *[_type == "page"
     && slug.current in ["home", "work", "about", "news",
         "vietnam-production-service",
-        "video-campaign-brief"]
+        "video-campaign-brief",
+        "our-industry",
+        "our-company",
+        "awards"]
     && noIndex != true
     && !defined(trash.trashedAt)] {
     "slug": slug.current,

@@ -45,6 +45,10 @@ export const PAGE_ROUTES: Record<string, {en: string; zh: string}> = {
     en: '/video-campaign-brief/',
     zh: '/zh/视频活动简介/',
   },
+  // PLACEHOLDER Chinese paths — English slug under /zh/ until translated routes exist.
+  'our-industry': {en: '/our-industry/', zh: '/zh/our-industry/'},
+  'our-company': {en: '/our-company/', zh: '/zh/our-company/'},
+  awards: {en: '/awards/', zh: '/zh/awards/'},
 }
 
 const TAXONOMY_PREFIX: Record<
