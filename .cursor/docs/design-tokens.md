@@ -156,7 +156,7 @@ Promoted from brief candidates; reused by corner frames, contact, about, brief.
 
 ### Site footer — mobile
 
-Scoped in `site-footer.css` ≤575. Promoted from candidates.
+Scoped in `site-footer.css` ≤1059.98. Promoted from candidates.
 
 | Token | Value | Usage |
 |---|---|---|
@@ -429,6 +429,16 @@ Navbar chrome is fully transparent — no `::before` scrim, blur, or fade mask. 
 Headings are solid. There is no outline or hollow text treatment.
 
 `PageHeader` (`src/components/ui/PageHeader.tsx`) is the standard header for content pages. It reuses the news-page header classes: motif, eyebrow, title, optional intro, and the full-bleed rule. Archive pages (industry, video format, market) keep `PageHero`.
+
+Heading scale for content pages that use `PageHeader`:
+
+| Level | Size | Role |
+|---|---|---|
+| h1 | PageHeader title, unchanged | Page title |
+| h2 | `text-[clamp(1.75rem,2.5vw,2.25rem)]` | Section headings |
+| h3 | `text-xl`, or `text-lg` below 768px | Headings inside a section |
+
+Keep the existing heading font, weight, uppercase, and tracking classes. A CMS h1 in the body still renders as h2 so the page keeps a single h1.
 
 ### Portfolio Card Overlay
 Bottom-anchored gradient overlay on thumbnail images, covering the lower 45% of the card:
