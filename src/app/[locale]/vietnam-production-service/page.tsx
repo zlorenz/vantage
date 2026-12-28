@@ -212,6 +212,8 @@ export default async function VietnamProductionServicePage({ params }: Props) {
   const pageTitleLabel =
     typedLocale === 'zh' && page.titleZh ? page.titleZh : page.title;
   const copy = await getTranslations('VietnamProductionService');
+  // zh.json leaves introHeading empty until a Chinese heading is written.
+  const headerTitle = copy('introHeading').trim() || pageTitleLabel || '';
   const headerIntro =
     pickLocaleFieldWithPhrases(
       typedLocale,
@@ -249,7 +251,7 @@ export default async function VietnamProductionServicePage({ params }: Props) {
       >
         <PageHeader
           eyebrow={copy('eyebrow')}
-          title={copy('introHeading')}
+          title={headerTitle}
           intro={headerIntro}
         />
 
