@@ -16,7 +16,7 @@ export function PageHeader({ eyebrow, title, intro }: PageHeaderProps) {
   const introText = intro?.trim() || '';
 
   return (
-    <div className="vp-news-page__chrome">
+    <div className="vp-page-header vp-news-page__chrome">
       <header className="vp-news-page__header">
         {/* Same motif markup as the news / Vietnam production headers. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}

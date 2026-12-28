@@ -2540,6 +2540,11 @@
   padding-bottom: 5.5rem; /* 88px, same as .vp-news-page__intro */
 }
 
+/* PageHeader with no intro — same bottom space the intro reserves. Scoped so news, category, and showreel headers stay unchanged. */
+.vp-page-header .vp-news-page__title-block:not(:has(.vp-news-page__intro)) {
+  padding-bottom: 5.5rem;
+}
+
 /* Figma ● Our Blog — Special Gothic Expanded One 16px / #fdb913 / −0.32px */
 .vp-news-page__eyebrow {
   margin: 0;
@@ -2653,6 +2658,10 @@
   }
 
   .vp-category-page .vp-news-page__title-block {
+    padding-bottom: 2.5rem;
+  }
+
+  .vp-page-header .vp-news-page__title-block:not(:has(.vp-news-page__intro)) {
     padding-bottom: 2.5rem;
   }
 

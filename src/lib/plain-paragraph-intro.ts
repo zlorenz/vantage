@@ -44,3 +44,34 @@ export function plainParagraphIntro(
 
   return paragraphs.length ? paragraphs.join(' ') : undefined;
 }
+
+/**
+ * Lift only the first body block into a header intro when it is a plain
+ * paragraph. Later headings stay in the body. Draft stega is stripped so the
+ * style check still matches in preview.
+ */
+export function firstPlainParagraphIntro(
+  blocks?: readonly unknown[] | null,
+): { intro?: string; blocks: readonly unknown[] } {
+  if (!blocks?.length) return { blocks: blocks ?? [] };
+
+  const first = blocks[0] as PortableTextLike;
+  const type = stegaClean(first._type ?? '');
+  const style = stegaClean(first.style ?? 'normal');
+  if (type !== 'block' || style !== 'normal' || first.listItem) {
+    return { blocks };
+  }
+
+  const text = stegaClean(
+    getPortableTextBlockPlainText({
+      _type: 'block',
+      children: first.children,
+    }),
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!text) return { blocks };
+
+  return { intro: text, blocks: blocks.slice(1) };
+}
