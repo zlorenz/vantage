@@ -59,6 +59,26 @@ function testCompileBrandProductNoCampaign() {
   assert.equal(result.documentTitle, 'Ulike Air 10')
 }
 
+function testCompileThumbDedupesRepeatedBrandInProduct() {
+  const ulike = compileDisplayTitles({
+    brandName: 'Ulike',
+    productName: 'Ulike Air 10',
+  })
+  assert.equal(ulike.thumbTitle, 'Ulike Air 10')
+
+  const vinamilk = compileDisplayTitles({
+    brandName: 'Vinamilk',
+    productName: 'Vinamilk Probi',
+  })
+  assert.equal(vinamilk.thumbTitle, 'Vinamilk Probi')
+
+  const tpbank = compileDisplayTitles({
+    brandName: 'TPBank',
+    productName: 'TPBank App',
+  })
+  assert.equal(tpbank.thumbTitle, 'TPBank App')
+}
+
 function testCompileBrandCampaignNoProduct() {
   const result = compileDisplayTitles({
     brandName: 'Aquafina',
@@ -289,6 +309,7 @@ const tests = [
   testCompileMammotion,
   testCompileBrandOnly,
   testCompileBrandProductNoCampaign,
+  testCompileThumbDedupesRepeatedBrandInProduct,
   testCompileBrandCampaignNoProduct,
   testCompileThumbOmitsLongCampaign,
   testCompileThumbOmitsLongProductPrefersShortCampaign,

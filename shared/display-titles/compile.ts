@@ -120,8 +120,13 @@ export function compileDisplayTitles(
     headerTitle = `${brand}${solidContinuation(headerSecondary)}`
   }
 
+  // Product names sometimes already include the brand ("Ulike Air 10").
+  // Reuse the same brand/product dedup as document titles so thumbs do not
+  // render "Ulike Ulike Air 10". Campaign secondaries stay brand + campaign.
   const thumbTitle = thumbSecondary
-    ? joinParts(brand, thumbSecondary)
+    ? thumbSecondary === product
+      ? dedupedBrandProduct(brand, product)
+      : joinParts(brand, thumbSecondary)
     : brand
 
   let documentTitle = dedupedBrandProductStr || brand
