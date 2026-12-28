@@ -179,14 +179,17 @@ a.vp-blog-hero__pill:focus-visible {
   color: var(--vp-candidate-blog-dek-color);
 }
 
-/* Article → project link. Same inline inset as the dek at every breakpoint. */
-.vp-blog-hero__project-link {
-  padding-inline: var(--vp-candidate-blog-hero-pad-x);
-  padding-bottom: 2.5rem;
+/*
+ * Article → project link — first item in the body column, under the player.
+ * Inline pad matches .vp-blog-post__prose so the label shares the text edge.
+ */
+.vp-blog-post__project-link {
+  box-sizing: border-box;
+  padding: 0 var(--vp-candidate-blog-hero-pad-x) 1.5rem;
 }
 
-/* No excerpt: the dek’s top pad is missing, so restore space under the rule. */
-.vp-blog-hero__project-link--no-dek {
+/* Link already supplies the air under the player; keep the body close to it. */
+.vp-blog-post:has(.vp-blog-post__project-link) .vp-blog-post__body {
   padding-top: 2.5rem;
 }
 
@@ -347,18 +350,23 @@ a.vp-blog-hero__pill:focus-visible {
     font-size: 0.875rem; /* 14px */
     line-height: 1.5;
   }
-
-  .vp-blog-hero__project-link {
-    padding-inline: var(--vp-overlay-mobile-pad-inline, 16px);
-  }
 }
 
 /* Single post body — phone ≤575 type scale. */
 @media (max-width: 575.98px) {
+  .vp-blog-post__project-link {
+    padding-inline: var(--vp-overlay-mobile-pad-inline, 16px);
+    padding-bottom: 1.25rem;
+  }
+
   .vp-blog-post__body {
     padding-top: 3rem;
     border-left: 0;
     border-right: 0;
+  }
+
+  .vp-blog-post:has(.vp-blog-post__project-link) .vp-blog-post__body {
+    padding-top: 2rem;
   }
 
   .vp-blog-post__prose {

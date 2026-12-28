@@ -271,22 +271,6 @@ export default async function BlogPostPage({ params }: Props) {
                 <h1 className="vp-blog-hero__title leading-tight">{title}</h1>
                 <hr className="vp-blog-hero__rule" />
                 {excerpt ? <p className="vp-blog-hero__dek">{excerpt}</p> : null}
-                {relatedProjectSlug ? (
-                  <div
-                    className={`vp-blog-hero__project-link${excerpt ? '' : ' vp-blog-hero__project-link--no-dek'}`}
-                  >
-                    <InlineArrowLink
-                      href={{
-                        pathname: '/portfolio/[slug]',
-                        params: { slug: relatedProjectSlug },
-                      }}
-                      prefetch={false}
-                      destinationTitle={relatedProjectTitle}
-                    >
-                      {t('viewProject')}
-                    </InlineArrowLink>
-                  </div>
-                ) : null}
               </div>
             </div>
 
@@ -299,6 +283,22 @@ export default async function BlogPostPage({ params }: Props) {
           </header>
 
           <div className="vp-blog-post__body entry-content">
+            {/* Below the player (or the hero, when there is no video) and
+                immediately above the post body text. */}
+            {relatedProjectSlug ? (
+              <div className="vp-blog-post__project-link">
+                <InlineArrowLink
+                  href={{
+                    pathname: '/portfolio/[slug]',
+                    params: { slug: relatedProjectSlug },
+                  }}
+                  prefetch={false}
+                  destinationTitle={relatedProjectTitle}
+                >
+                  {t('viewProject')}
+                </InlineArrowLink>
+              </div>
+            ) : null}
             <div className="vp-blog-post__prose">
               <PortableTextContent
                 blocks={bodyBlocks}
