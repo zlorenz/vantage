@@ -1,0 +1,205 @@
+/* Awards list — one full-bleed article per film. */
+
+.vp-awards-list {
+  width: 100%;
+}
+
+.vp-awards-film {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  column-gap: 32px;
+  padding: 32px 1.875rem;
+  border-bottom: var(--vp-struct-line);
+}
+
+.vp-awards-film__thumb {
+  position: relative;
+  display: block;
+  grid-row: 1 / span 2;
+  align-self: start;
+  width: 240px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--vp-bg);
+  color: inherit;
+  text-decoration: none;
+}
+
+.vp-awards-film__thumb img,
+.vp-awards-film__image {
+  object-fit: cover;
+}
+
+.vp-awards-film__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--vp-bg);
+}
+
+.vp-awards-film__placeholder-pattern {
+  width: 72%;
+  height: auto;
+  opacity: 0.18;
+}
+
+.vp-awards-film__heading,
+.vp-awards-film__awards {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.vp-awards-film__title {
+  margin: 0;
+  font-family: var(--font-vp-heading);
+  font-size: 20px;
+  font-weight: var(--font-vp-heading-weight);
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.vp-awards-film__title a {
+  color: var(--vp-text);
+  text-decoration: none;
+  transition: color var(--vp-transition);
+}
+
+.vp-awards-film__title a:hover {
+  color: var(--vp-link);
+}
+
+.vp-awards-film__credit {
+  margin: 8px 0 0;
+  font-family: var(--font-vp-sans);
+  font-size: 13px;
+  font-weight: var(--font-vp-body-weight);
+  line-height: 1.4;
+  color: var(--vp-text-muted);
+}
+
+.vp-awards-film__awards {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vp-awards-film__award {
+  display: grid;
+  grid-template-columns: 200px 1.2fr 1.2fr 48px;
+  gap: 24px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-top: var(--vp-struct-line);
+  font-family: var(--font-vp-sans);
+  font-size: 15px;
+  font-weight: var(--font-vp-body-weight);
+  line-height: 1.35;
+}
+
+.vp-awards-film__result {
+  margin: 0;
+  color: var(--vp-link);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.vp-awards-film__category {
+  margin: 0;
+  color: var(--vp-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.vp-awards-film__org {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.6);
+  overflow-wrap: anywhere;
+}
+
+.vp-awards-film__org a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  max-width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.vp-awards-film__org a:hover {
+  color: var(--vp-link);
+}
+
+.vp-awards-film__arrow {
+  flex: 0 0 auto;
+  width: 0.7em;
+  height: 0.7em;
+}
+
+.vp-awards-film__year {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: right;
+}
+
+@media (max-width: 991.98px) {
+  .vp-awards-film__award {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+  }
+
+  .vp-awards-film__result {
+    grid-column: 1;
+  }
+
+  .vp-awards-film__year {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .vp-awards-film__category {
+    grid-column: 1 / -1;
+  }
+
+  .vp-awards-film__org {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .vp-awards-film {
+    grid-template-columns: 96px minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 16px;
+    padding: 24px 1.875rem;
+  }
+
+  .vp-awards-film__thumb {
+    grid-row: 1;
+    width: 96px;
+  }
+
+  .vp-awards-film__heading {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .vp-awards-film__title {
+    font-size: 15px;
+  }
+
+  .vp-awards-film__awards {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .vp-awards-film {
+    padding-inline: var(--vp-overlay-mobile-pad-inline, 16px);
+  }
+}

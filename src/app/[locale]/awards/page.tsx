@@ -4,24 +4,32 @@
  * Award entries come from page.awardItems on the `awards` doc. Films keep
  * the order of first appearance in Sanity. Items without filmTitle still
  * render so incomplete CMS rows cannot break the page.
+ *
+ * Draft-mode stega makes identical filmTitle strings unequal, so grouping
+ * and React keys use stegaClean. Display strings stay encoded for click-to-edit.
  */
 
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { stegaClean } from '@sanity/client/stega';
+import type { SanityImageSource } from '@sanity/image-url';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionWrapper } from '@/components/ui/SectionWrapper';
-import { Link } from '@/i18n/navigation';
+import { PortfolioEntryLink } from '@/components/navigation/PortfolioEntryLink';
 import { routing, type Locale } from '@/i18n/routing';
 import { pickLocaleFieldWithPhrases } from '@/lib/locale-field';
 import { pageTitle, seoDescription, resolveMetadataImage, buildPageMetadata, seoMetaTitle } from '@/lib/metadata';
 import { plainParagraphIntro } from '@/lib/plain-paragraph-intro';
 import { getPhraseRecord } from '@/lib/phrase-book';
+import { urlForImage } from '@/lib/sanity';
 import { buildBreadcrumbs, homeBreadcrumb, staticPageUrl } from '@/lib/structured-data';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { sanityFetch } from '@/sanity/lib/live';
 import { AWARDS_PAGE_QUERY } from '@/sanity/queries/pages';
 import type { AWARDS_PAGE_QUERY_RESULT } from '@/sanity/sanity.types';
+import '@/components/awards/awards-list.css';
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -32,11 +40,25 @@ type AwardItem = NonNullable<
 >[number];
 
 type AwardFilmGroup = {
-  /** Stable React key — film title, or the item key when filmTitle is missing. */
+  /** Stable React key — cleaned film title, or the item key when filmTitle is missing. */
   key: string;
   filmTitle: string | null;
   items: AwardItem[];
 };
+
+const AWARD_ARROW = (
+  <svg
+    className="vp-awards-film__arrow"
+    viewBox="0 0 18 18"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      fill="currentColor"
+      d="M4.2 12.9 11.4 5.7H6.75V4.2H14.1v7.35h-1.5V6.9L5.4 14.1z"
+    />
+  </svg>
+);
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -66,6 +88,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+function cleanText(value: string | null | undefined): string {
+  return stegaClean(value ?? '').trim();
+}
+
 /**
  * Group awards by filmTitle in first-seen Sanity order.
  * Rows without filmTitle stay as their own groups so the page still renders.
@@ -76,20 +102,21 @@ function groupAwardItems(items: AwardItem[]): AwardFilmGroup[] {
 
   for (const item of items) {
     const filmTitle = item.filmTitle?.trim() || null;
-    if (!filmTitle) {
+    const filmKey = filmTitle ? cleanText(filmTitle) : '';
+    if (!filmKey) {
       groups.push({
-        key: item._key,
+        key: cleanText(item._key) || item._key,
         filmTitle: null,
         items: [item],
       });
       continue;
     }
 
-    const existingIndex = indexByFilmTitle.get(filmTitle);
+    const existingIndex = indexByFilmTitle.get(filmKey);
     if (existingIndex == null) {
-      indexByFilmTitle.set(filmTitle, groups.length);
+      indexByFilmTitle.set(filmKey, groups.length);
       groups.push({
-        key: filmTitle,
+        key: filmKey,
         filmTitle,
         items: [item],
       });
@@ -105,9 +132,59 @@ function groupAwardItems(items: AwardItem[]): AwardFilmGroup[] {
 /** First visible linked project in the group, if any award points at one. */
 function groupProject(group: AwardFilmGroup): AwardItem['portfolioEntry'] {
   for (const item of group.items) {
-    if (item.portfolioEntry?.slug) return item.portfolioEntry;
+    if (cleanText(item.portfolioEntry?.slug)) return item.portfolioEntry;
   }
   return null;
+}
+
+function groupCredit(group: AwardFilmGroup): string {
+  for (const item of group.items) {
+    if (cleanText(item.credit)) return item.credit ?? '';
+  }
+  return '';
+}
+
+function FilmThumb({
+  image,
+  slug,
+}: {
+  image?: SanityImageSource | null;
+  slug?: string;
+}) {
+  const media = image ? (
+    <Image
+      src={urlForImage(image).width(480).height(270).fit('crop').url()}
+      alt=""
+      fill
+      sizes="(max-width: 767.98px) 96px, 240px"
+      className="vp-awards-film__image"
+    />
+  ) : (
+    <span className="vp-awards-film__placeholder" aria-hidden="true">
+      <Image
+        src="/brand/vap-pattern.svg"
+        alt=""
+        width={160}
+        height={160}
+        className="vp-awards-film__placeholder-pattern"
+      />
+    </span>
+  );
+
+  if (!slug) {
+    return <div className="vp-awards-film__thumb">{media}</div>;
+  }
+
+  return (
+    <PortfolioEntryLink
+      slug={slug}
+      className="vp-awards-film__thumb"
+      tabIndex={-1}
+      aria-hidden="true"
+    >
+      {media}
+    </PortfolioEntryLink>
+  );
 }
 
 function AwardRow({
@@ -123,41 +200,35 @@ function AwardRow({
     (locale === 'zh' && item.categoryZh ? item.categoryZh : item.category) ??
     '';
   const organization = item.organization?.trim() || '';
-  const credit = item.credit?.trim() || '';
-  const url = item.url?.trim() || '';
+  const url = cleanText(item.url);
 
   return (
-    <li className="border-t border-vp-border-soft py-4 first:border-t-0 first:pt-0">
-      {title ? (
-        <p className="m-0 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading">
-          {title}
-        </p>
-      ) : null}
+    <li className="vp-awards-film__award">
+      {title ? <p className="vp-awards-film__result">{title}</p> : <span />}
       {category ? (
-        <p className="mt-1 mb-0 text-sm font-light text-vp-text-muted">{category}</p>
-      ) : null}
+        <p className="vp-awards-film__category">{category}</p>
+      ) : (
+        <span />
+      )}
       {organization ? (
-        <p className="mt-1 mb-0 text-sm font-light text-vp-text-muted">
+        <p className="vp-awards-film__org">
           {url ? (
-            <a
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-vp-link no-underline transition-colors duration-vp-default hover:text-vp-link-hover"
-            >
+            <a href={url} target="_blank" rel="noopener noreferrer">
               {organization}
+              {AWARD_ARROW}
             </a>
           ) : (
             organization
           )}
         </p>
-      ) : null}
+      ) : (
+        <span />
+      )}
       {item.year != null ? (
-        <p className="mt-1 mb-0 text-sm font-light text-vp-text-muted">{item.year}</p>
-      ) : null}
-      {credit ? (
-        <p className="mt-2 mb-0 text-xs font-light text-vp-text-soft">{credit}</p>
-      ) : null}
+        <p className="vp-awards-film__year">{item.year}</p>
+      ) : (
+        <span />
+      )}
     </li>
   );
 }
@@ -205,50 +276,52 @@ export default async function AwardsPage({ params }: Props) {
       </SectionWrapper>
 
       {filmGroups.length ? (
-        <SectionWrapper borderTop fullBleed={true}>
-          <div className="container-fluid mx-auto max-w-[900px] px-3 md:px-4">
-            <div className="flex flex-col gap-12">
-              {filmGroups.map((group) => {
-                const project = groupProject(group);
-                const projectSlug =
-                  typedLocale === 'zh'
-                    ? project?.slugZh || project?.slug
-                    : project?.slug;
+        <div className="vp-awards-list">
+          {filmGroups.map((group) => {
+            const project = groupProject(group);
+            const projectSlug = cleanText(
+              typedLocale === 'zh'
+                ? project?.slugZh || project?.slug
+                : project?.slug,
+            );
+            const credit = groupCredit(group);
+            const filmTitle = group.filmTitle;
 
-                return (
-                  <section key={group.key}>
-                    {group.filmTitle ? (
-                      <h2 className="mb-4 font-vp-heading text-xl font-bold uppercase leading-tight tracking-vp-heading">
-                        {projectSlug ? (
-                          <Link
-                            href={{
-                              pathname: '/portfolio/[slug]',
-                              params: { slug: projectSlug },
-                            }}
-                            className="text-vp-text no-underline transition-colors duration-vp-default hover:text-vp-link"
-                          >
-                            {group.filmTitle}
-                          </Link>
-                        ) : (
-                          group.filmTitle
-                        )}
-                      </h2>
-                    ) : null}
-                    <ul className="m-0 list-none p-0">
-                      {group.items.map((item) => (
-                        <AwardRow
-                          key={item._key}
-                          item={item}
-                          locale={typedLocale}
-                        />
-                      ))}
-                    </ul>
-                  </section>
-                );
-              })}
-            </div>
-          </div>
-        </SectionWrapper>
+            return (
+              <article key={group.key} className="vp-awards-film">
+                <FilmThumb
+                  image={project?.featuredImage}
+                  slug={projectSlug || undefined}
+                />
+                <div className="vp-awards-film__heading">
+                  {filmTitle ? (
+                    <h2 className="vp-awards-film__title">
+                      {projectSlug ? (
+                        <PortfolioEntryLink slug={projectSlug}>
+                          {filmTitle}
+                        </PortfolioEntryLink>
+                      ) : (
+                        filmTitle
+                      )}
+                    </h2>
+                  ) : null}
+                  {credit ? (
+                    <p className="vp-awards-film__credit">{credit}</p>
+                  ) : null}
+                </div>
+                <ul className="vp-awards-film__awards">
+                  {group.items.map((item) => (
+                    <AwardRow
+                      key={cleanText(item._key) || item._key}
+                      item={item}
+                      locale={typedLocale}
+                    />
+                  ))}
+                </ul>
+              </article>
+            );
+          })}
+        </div>
       ) : null}
     </>
   );

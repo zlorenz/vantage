@@ -270,7 +270,8 @@ export const AWARDS_PAGE_QUERY = defineQuery(`
         !defined(portfolioEntry->trash.trashedAt) => portfolioEntry->{
           _id,
           "slug": slug.current,
-          "slugZh": slugZh.current
+          "slugZh": slugZh.current,
+          featuredImage
         }
       )
     }
