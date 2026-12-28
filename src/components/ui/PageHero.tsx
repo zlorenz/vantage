@@ -2,8 +2,8 @@
  * PageHero — full-width hero with background image and centred title.
  *
  * Server component for static marketing pages with a full-bleed hero.
- * Title supports <span class="vp-outline"> via dangerouslySetInnerHTML
- * (hardcoded page strings in `page-hero-titles`, not CMS / user input).
+ * Title is plain text. Archive pages decode HTML entities before passing
+ * the title in, so names that contain "&" stay readable.
  * Optional description matches homepage hero carousel logline styling.
  *
  * Uses CSS background-image (same approach as the WordPress theme) so the
@@ -45,8 +45,9 @@ export function PageHero({ title, description, backgroundImage }: PageHeroProps)
             className={`vp-page-hero__title m-0 font-vp-heading text-vp-page-hero font-bold uppercase leading-[1.15] tracking-vp-page-hero${
               descriptionNfc ? ' mb-4' : ''
             }`}
-            dangerouslySetInnerHTML={{ __html: titleNfc }}
-          />
+          >
+            {titleNfc}
+          </h1>
           {descriptionNfc ? (
             <p className="vp-page-hero__desc mx-auto max-w-2xl text-base font-light leading-relaxed text-white/90">
               {descriptionNfc}

@@ -425,13 +425,10 @@ Inputs, filter tabs, modals, dropdowns: `border-radius: 0`
 ### Navbar Backdrop
 Navbar chrome is fully transparent — no `::before` scrim, blur, or fade mask. Contrast comes from type/icons and the bottom hairline only.
 
-### Outline Text Effect
-`.vp-outline` — text rendered as a white outline with transparent fill:
-```
-color: transparent
--webkit-text-stroke: 1px #fff
-```
-Used in hero headings and page hero titles for typographic contrast.
+### Headings
+Headings are solid. There is no outline or hollow text treatment.
+
+`PageHeader` (`src/components/ui/PageHeader.tsx`) is the standard header for content pages. It reuses the news-page header classes: motif, eyebrow, title, optional intro, and the full-bleed rule. Archive pages (industry, video format, market) keep `PageHero`.
 
 ### Portfolio Card Overlay
 Bottom-anchored gradient overlay on thumbnail images, covering the lower 45% of the card:

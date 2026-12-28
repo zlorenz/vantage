@@ -115,7 +115,7 @@ export function resolveEntryDisplayTitleParts(
 }
 
 /**
- * Compose an additional-video Full title: Brand + Product + Campaign + outlined episode.
+ * Compose an additional-video Full title: Brand + Product + Campaign + episode.
  * Same compiler path as heroFilmTitle on the main player.
  */
 export function resolveAdditionalVideoTitle(

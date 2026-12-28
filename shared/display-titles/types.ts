@@ -33,9 +33,9 @@ export interface DisplayTitleOverrides {
 export interface CompiledDisplayTitles {
   /** Card overlay plain text (single line; no `<br>`). */
   thumbTitle: string
-  /** Hero / carousel HTML (outline on secondary segment). */
+  /** Hero / carousel title (brand, then campaign or product). */
   headerTitle: string
-  /** Main column HTML (outline on campaign, or product if no campaign). */
+  /** Main column title (campaign, or product if no campaign). */
   longTitle: string
   /** Document title with en-dash before campaign (SEO / Studio list). */
   documentTitle: string

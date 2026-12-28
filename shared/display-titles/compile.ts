@@ -54,8 +54,9 @@ export function dedupedBrandProduct(
   return joinParts(b, p)
 }
 
-function outlineSpan(text: string): string {
-  return `<span class="vp-outline"> ${trimPart(text)} </span>`
+function solidContinuation(text: string): string {
+  const value = trimPart(text)
+  return value ? ` ${value}` : ''
 }
 
 /**
@@ -82,9 +83,9 @@ export function thumbSecondLine(
  * Compile Brand / Product / Campaign [/ Hero Film] into thumb, header, full, and document titles.
  *
  * Rules:
- * - Full: Brand+Product solid + outlined Campaign; if no campaign, Brand solid + outlined Product
- *   When heroFilmTitle is set (multi-video): Brand+Product+Campaign solid + outlined hero episode
- * - Header: Brand solid + outlined (Campaign, else Product) — never includes heroFilmTitle
+ * - Full: Brand+Product + Campaign as solid text; if no campaign, Brand + Product
+ *   When heroFilmTitle is set (multi-video): Brand+Product+Campaign + hero episode
+ * - Header: Brand + (Campaign, else Product) — never includes heroFilmTitle
  * - Thumb: single-line `Brand Secondary` (product else short campaign); brand-only if secondary too long
  * - Document: `Brand Product – Campaign` (en-dash); hero episode is not part of the document title
  */
@@ -105,18 +106,18 @@ export function compileDisplayTitles(
 
   let longTitle = brand
   if (hero) {
-    // Multi-video: series name stays solid; first-film episode is outlined.
+    // Multi-video: series name, then the first-film episode.
     const solid = joinParts(dedupedBrandProductStr, campaign) || brand
-    longTitle = `${solid}${outlineSpan(hero)}`
+    longTitle = `${solid}${solidContinuation(hero)}`
   } else if (campaign) {
-    longTitle = `${brandProduct}${outlineSpan(campaign)}`
+    longTitle = `${brandProduct}${solidContinuation(campaign)}`
   } else if (product) {
-    longTitle = `${brand}${outlineSpan(product)}`
+    longTitle = `${brand}${solidContinuation(product)}`
   }
 
   let headerTitle = brand
   if (headerSecondary) {
-    headerTitle = `${brand}${outlineSpan(headerSecondary)}`
+    headerTitle = `${brand}${solidContinuation(headerSecondary)}`
   }
 
   const thumbTitle = thumbSecondary

@@ -497,45 +497,6 @@
     overflow: visible;
     overscroll-behavior-y: auto;
   }
-
-  /* Outline text effect — hero and page titles.
-   *
-   * Default: -webkit-text-stroke (hollow outline). Works for Latin
-   * (Special Gothic) on all viewports.
-   *
-   * Special Gothic has no CJK glyphs, so Chinese falls back to system
-   * faces (PingFang etc.). Those fonts expose overlapping contours;
-   * text-stroke draws each contour separately on iOS Safari — see
-   * :lang(zh) override below.
-   */
-  .vp-outline {
-    color: transparent;
-    -webkit-text-stroke: 0.6px #fff;
-  }
-}
-
-/* CJK-only mobile/touch override — SVG feMorphology knockout ring.
- *
- * Opaque fill feeds SourceAlpha; the filter replaces painting with a
- * white hollow ring (dilate − original). Scoped to :lang(zh) so English
- * keeps -webkit-text-stroke.
- *
- * Fallback without CSS filter support: solid white (readable). Broken
- * per-contour stroke is never re-enabled here.
- */
-@media (max-width: 991.98px), (pointer: coarse) {
-  :lang(zh) .vp-outline {
-    color: #fff;
-    -webkit-text-stroke: 0;
-    text-shadow: none;
-  }
-
-  @supports (filter: blur(0px)) {
-    :lang(zh) .vp-outline {
-      /* Filter output is ring-only — fill itself is discarded */
-      filter: url(#vp-cjk-outline);
-    }
-  }
 }
 
 /*

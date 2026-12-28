@@ -20,7 +20,6 @@ import {
   seoDescription,
   seoMetaTitle,
 } from '@/lib/metadata';
-import {pageHeroTitle} from '@/lib/page-hero-titles';
 import {getPhraseRecord} from '@/lib/phrase-book';
 import {
   buildBreadcrumbs,
@@ -146,7 +145,9 @@ export default async function WorkPage({params}: Props) {
     phrases,
   );
 
-  const heroTitle = pageHeroTitle('work', typedLocale);
+  // Same words the CollectionPage name used when the heading still carried outline markup.
+  const collectionName =
+    typedLocale === 'zh' ? '我们的 视频作品集' : 'Our Work';
 
   const workUrl = workBreadcrumb(typedLocale).url;
 
@@ -155,7 +156,7 @@ export default async function WorkPage({params}: Props) {
       <JsonLd data={buildOrganization(organization)} />
       <JsonLd
         data={buildCollectionPage({
-          name: heroTitle,
+          name: collectionName,
           description: seoDescription(
             workPageMeta?.seo ?? undefined,
             typedLocale,

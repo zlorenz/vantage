@@ -174,7 +174,7 @@ Bilingual routing: English at `/`, Chinese at `/zh/`. See `site-architecture.md`
 | Contact nav opens modal, not `/contact/` | Preserve modal trigger behaviour |
 | Blog post URLs at root (no `/news/` prefix) | Critical for SEO — preserve exactly |
 | Xinpianchang embed on `/zh/` when set | Locale-aware video source on portfolio |
-| Display titles → Brand / Product / Campaign → compiled `.vp-outline` (thumb is single-line plain) | Structured parts; optional HTML overrides |
+| Display titles → Brand / Product / Campaign as solid text (thumb is single-line plain) | Structured parts; optional overrides |
 | Comments on blog posts | **Dropped** — no comment display, forms, or moderation in rebuild |
 | `portfolio` CPT not registered in child theme | Registered elsewhere (plugin/parent) |
 
@@ -338,7 +338,7 @@ CSV import, frontend rendering, and migration.
   excerptZh?: text
   slug: slug
   slugZh?: slug
-  // retired: showHeroHeader, heroTitle, heroTitleZh — PageHero titles live in src/lib/page-hero-titles.ts
+  // retired: showHeroHeader, heroTitle, heroTitleZh — visible titles are the page title or archive term name
   body: portableText
   bodyZh?: portableText
   carouselSlides?: array<ref → portfolioEntry>  // homepage carousel + Work featured strip

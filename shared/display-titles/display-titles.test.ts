@@ -20,12 +20,12 @@ function testCompileMammotion() {
   })
   assert.equal(
     result.longTitle,
-    'Mammotion LUBA Mini AWD<span class="vp-outline"> Compact, Powerful & Ready to Conquer Your Lawn </span>',
+    'Mammotion LUBA Mini AWD Compact, Powerful & Ready to Conquer Your Lawn',
   )
-  // Header outlines the campaign (matches longTitle + live site). Changed from product-first 2026-07.
+  // Header uses the campaign (matches longTitle + live site). Changed from product-first 2026-07.
   assert.equal(
     result.headerTitle,
-    'Mammotion<span class="vp-outline"> Compact, Powerful & Ready to Conquer Your Lawn </span>',
+    'Mammotion Compact, Powerful & Ready to Conquer Your Lawn',
   )
   assert.equal(result.thumbTitle, 'Mammotion LUBA Mini AWD')
   assert.equal(
@@ -50,11 +50,11 @@ function testCompileBrandProductNoCampaign() {
   assert.equal(result.thumbTitle, 'Ulike Air 10')
   assert.equal(
     result.headerTitle,
-    'Ulike<span class="vp-outline"> Air 10 </span>',
+    'Ulike Air 10',
   )
   assert.equal(
     result.longTitle,
-    'Ulike<span class="vp-outline"> Air 10 </span>',
+    'Ulike Air 10',
   )
   assert.equal(result.documentTitle, 'Ulike Air 10')
 }
@@ -67,11 +67,11 @@ function testCompileBrandCampaignNoProduct() {
   assert.equal(result.thumbTitle, 'Aquafina Vietnam')
   assert.equal(
     result.headerTitle,
-    'Aquafina<span class="vp-outline"> Vietnam </span>',
+    'Aquafina Vietnam',
   )
   assert.equal(
     result.longTitle,
-    'Aquafina<span class="vp-outline"> Vietnam </span>',
+    'Aquafina Vietnam',
   )
   assert.equal(result.documentTitle, 'Aquafina – Vietnam')
 }
@@ -84,7 +84,7 @@ function testCompileThumbOmitsLongCampaign() {
   assert.equal(violoop.thumbTitle, 'VioLoop')
   assert.equal(
     violoop.headerTitle,
-    'VioLoop<span class="vp-outline"> AI Agent for your PC </span>',
+    'VioLoop AI Agent for your PC',
   )
 
   const govee = compileDisplayTitles({
@@ -126,7 +126,7 @@ function testCompileThumbKeepsShortProductOverCampaign() {
 }
 
 function testCompileHeaderMatchesThumbPartsWithoutCapOrBreak() {
-  // Long campaign omitted from thumb, but header still uses it (no length cap), outlined, no <br>.
+  // Long campaign omitted from thumb, but header still uses it (no length cap), solid, no <br>.
   const longCampaign = compileDisplayTitles({
     brandName: 'VioLoop',
     campaignTitle: 'AI Agent for your PC',
@@ -134,21 +134,21 @@ function testCompileHeaderMatchesThumbPartsWithoutCapOrBreak() {
   assert.equal(longCampaign.thumbTitle, 'VioLoop')
   assert.equal(
     longCampaign.headerTitle,
-    'VioLoop<span class="vp-outline"> AI Agent for your PC </span>',
+    'VioLoop AI Agent for your PC',
   )
   assert.ok(!longCampaign.headerTitle.includes('<br>'))
 
-  // Campaign present → header outlines campaign even when a long product exists.
+  // Campaign present → header uses campaign even when a long product exists.
   const longProduct = compileDisplayTitles({
     brandName: 'Bambu Lab',
     productName: 'Vortek Hotend Change System',
     campaignTitle: 'Trade Smarter',
   })
   assert.equal(longProduct.thumbTitle, 'Bambu Lab Trade Smarter')
-  // Header outlines the campaign (matches longTitle + live site). Changed from product-first 2026-07.
+  // Header uses the campaign (matches longTitle + live site). Changed from product-first 2026-07.
   assert.equal(
     longProduct.headerTitle,
-    'Bambu Lab<span class="vp-outline"> Trade Smarter </span>',
+    'Bambu Lab Trade Smarter',
   )
   assert.ok(!longProduct.headerTitle.includes('<br>'))
 }
@@ -174,11 +174,11 @@ function testCompileHeroFilmTitle() {
   })
   assert.equal(
     bitget.headerTitle,
-    'Bitget<span class="vp-outline"> Elite Traders </span>',
+    'Bitget Elite Traders',
   )
   assert.equal(
     bitget.longTitle,
-    'Bitget Elite Traders<span class="vp-outline"> Matthew (AlphanumetriX) </span>',
+    'Bitget Elite Traders Matthew (AlphanumetriX)',
   )
   assert.equal(bitget.documentTitle, 'Bitget – Elite Traders')
   assert.equal(bitget.thumbTitle, 'Bitget Elite Traders')
@@ -190,11 +190,11 @@ function testCompileHeroFilmTitle() {
   })
   assert.equal(
     oppo.headerTitle,
-    'OPPO<span class="vp-outline"> Reno10 Pro+ 5G </span>',
+    'OPPO Reno10 Pro+ 5G',
   )
   assert.equal(
     oppo.longTitle,
-    'OPPO Reno10 Pro+ 5G<span class="vp-outline"> Fast Charging </span>',
+    'OPPO Reno10 Pro+ 5G Fast Charging',
   )
   assert.equal(oppo.documentTitle, 'OPPO Reno10 Pro+ 5G')
 }
@@ -211,7 +211,7 @@ function testResolveOverride() {
   assert.equal(withOverride.thumbTitle, 'GOVEE<br>CUSTOM')
   assert.equal(
     withOverride.headerTitle,
-    'Govee<span class="vp-outline"> Outdoor Lights </span>',
+    'Govee Outdoor Lights',
   )
 
   const noParts = resolveDisplayTitles({}, 'en')
