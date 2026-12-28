@@ -163,6 +163,33 @@ export default async function PortfolioEntryPage({ params }: Props) {
   const mainVideo = resolveMainPortfolioVideo(entry);
   const mainVimeoUrl = mainVideo?.vimeoUrl?.trim() || '';
 
+  // Reverse of the article → project link. Omit both wrappers when no
+  // public story points at this case, so credits stay where they are today.
+  const relatedArticle = entry.relatedArticle;
+  const relatedArticleSlug = relatedArticle
+    ? typedLocale === 'zh'
+      ? relatedArticle.slugZh || relatedArticle.slug
+      : relatedArticle.slug
+    : undefined;
+  const relatedArticleTitle = relatedArticle
+    ? typedLocale === 'zh' && relatedArticle.titleZh
+      ? relatedArticle.titleZh
+      : relatedArticle.title || ''
+    : '';
+  // Fresh element per slot — desktop header and mobile credits each mount one.
+  const renderStoryLink = () =>
+    relatedArticleSlug ? (
+      <InlineArrowLink
+        href={{
+          pathname: '/[slug]',
+          params: { slug: relatedArticleSlug },
+        }}
+        destinationTitle={relatedArticleTitle}
+      >
+        {t('readTheStory')}
+      </InlineArrowLink>
+    ) : null;
+
   const caseHeader = (
     <PortfolioCaseHeader
       locale={typedLocale}
@@ -171,6 +198,7 @@ export default async function PortfolioEntryPage({ params }: Props) {
       videoFormats={entry.videoFormats}
       industries={entry.industries}
       markets={entry.markets}
+      storyLink={renderStoryLink()}
     />
   );
 
@@ -184,31 +212,9 @@ export default async function PortfolioEntryPage({ params }: Props) {
     </div>
   );
 
-  // Reverse of the article → project link. Omit the wrapper entirely when
-  // no public story points at this case, so credits stay where they are today.
-  const relatedArticle = entry.relatedArticle;
-  const relatedArticleSlug = relatedArticle
-    ? typedLocale === 'zh'
-      ? relatedArticle.slugZh || relatedArticle.slug
-      : relatedArticle.slug
-    : undefined;
-  const relatedArticleTitle = relatedArticle
-    ? typedLocale === 'zh' && relatedArticle.titleZh
-      ? relatedArticle.titleZh
-      : relatedArticle.title || ''
-    : '';
+  // Mobile / tablet copy — sits in the credits gap. Desktop uses the header row.
   const caseStoryLink = relatedArticleSlug ? (
-    <div className="vp-case-story-link">
-      <InlineArrowLink
-        href={{
-          pathname: '/[slug]',
-          params: { slug: relatedArticleSlug },
-        }}
-        destinationTitle={relatedArticleTitle}
-      >
-        {t('readTheStory')}
-      </InlineArrowLink>
-    </div>
+    <div className="vp-case-story-link">{renderStoryLink()}</div>
   ) : null;
 
   const caseKeyVisuals = (

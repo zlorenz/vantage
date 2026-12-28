@@ -2109,9 +2109,8 @@
 }
 
 /*
- * Project → article link. Desktop: sit in the existing gap above credits
- * (band pad-top 6rem + inner mt-24 6rem) so the credits do not move.
- * Credit text is inset 1.875rem from the band edge.
+ * Project → article link, mobile/tablet copy. Desktop hides this and
+ * places the same control on the taxonomy row in the case header.
  */
 .vp-case-story-link {
   box-sizing: border-box;
@@ -2119,7 +2118,6 @@
 
 @media (min-width: 992px) {
   .vp-case-credits-band {
-    position: relative;
     margin-left: var(--vp-case-rail-width, var(--vp-page-rail-width, 14.5rem));
     margin-right: 0;
     width: auto;
@@ -2128,12 +2126,7 @@
   }
 
   .vp-case-story-link {
-    position: absolute;
-    top: 0;
-    left: 1.875rem;
-    display: flex;
-    align-items: center;
-    height: 12rem; /* 6rem band pad + 6rem credits mt-24 */
+    display: none;
   }
 }
 

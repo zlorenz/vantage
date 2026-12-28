@@ -6,6 +6,7 @@
  * can diverge independently. Key crew lives in PortfolioCredits below the fold.
  */
 
+import type {ReactNode} from 'react';
 import {composeOverlayCopy} from '@/lib/overlay-copy';
 import type {Locale} from '@/i18n/routing';
 import {resolveEntryDisplayTitleParts} from '@/lib/display-titles';
@@ -31,6 +32,11 @@ type PortfolioCaseHeaderProps = {
   videoFormats?: TaxonomyRef[] | null;
   industries?: IndustryPillTerm[] | null;
   markets?: TaxonomyRef[] | null;
+  /**
+   * Desktop-only “Read the story” control. Rendered on the taxonomy row,
+   * right-aligned. Hidden below 992px — the credits band owns the mobile copy.
+   */
+  storyLink?: ReactNode;
 };
 
 function termLabel(
@@ -124,6 +130,7 @@ export function PortfolioCaseHeader({
   videoFormats,
   industries,
   markets,
+  storyLink,
 }: PortfolioCaseHeaderProps) {
   const parts = resolveEntryDisplayTitleParts(
     {displayTitleParts},
@@ -138,7 +145,7 @@ export function PortfolioCaseHeader({
     ...taxonomyPillLabels(markets, locale, phrases),
   ];
 
-  if (!brandLine && !campaignLine && pills.length === 0) {
+  if (!brandLine && !campaignLine && pills.length === 0 && !storyLink) {
     return null;
   }
 
@@ -164,8 +171,13 @@ export function PortfolioCaseHeader({
         ) : null}
       </div>
 
-      {pillsList ? (
-        <div className="vp-case-header__meta">{pillsList}</div>
+      {pillsList || storyLink ? (
+        <div className="vp-case-header__meta">
+          {pillsList}
+          {storyLink ? (
+            <div className="vp-case-header__story-link">{storyLink}</div>
+          ) : null}
+        </div>
       ) : null}
     </header>
   );

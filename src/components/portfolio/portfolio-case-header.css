@@ -75,6 +75,11 @@
   max-width: 100%;
 }
 
+/* Desktop story link lives on this row; mobile keeps the credits-band copy. */
+.vp-case-header__story-link {
+  display: none;
+}
+
 
 /*
  * Phone ≤575 — Figma 2283:29693. No left hairline (decision 5).
@@ -160,6 +165,28 @@
    */
   .vp-case-header {
     padding-top: 12.5rem;
+  }
+
+  /*
+   * Taxonomy row: pills stay left; the story link hugs the right edge of
+   * the header column (same 30px inset as the title).
+   */
+  .vp-case-header__meta {
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .vp-case-header__pills {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .vp-case-header__story-link {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    margin-left: auto;
   }
 }
 
