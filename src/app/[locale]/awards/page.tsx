@@ -270,8 +270,10 @@ export default async function AwardsPage({ params }: Props) {
           { name: pageTitleLabel, url: pageUrl },
         ])}
       />
+      {/* Drop the header section's default bottom padding so the first film
+          sits under the rule the same way Our Industry does. */}
       <SectionWrapper
-        className={`vp-news-page !pt-[var(--vp-section-y-header-condensed)]${hasBody ? ' !pb-0' : ''}`}
+        className="vp-news-page !pt-[var(--vp-section-y-header-condensed)] !pb-0"
         fullBleed={true}
       >
         <PageHeader
@@ -299,7 +301,7 @@ export default async function AwardsPage({ params }: Props) {
 
       {filmGroups.length ? (
         <div className="vp-awards-list">
-          {filmGroups.map((group) => {
+          {filmGroups.map((group, index) => {
             const project = groupProject(group);
             const projectSlug = cleanText(
               typedLocale === 'zh'
@@ -308,9 +310,16 @@ export default async function AwardsPage({ params }: Props) {
             );
             const credit = groupCredit(group);
             const filmTitle = group.filmTitle;
+            // Empty body: first film top padding is the whole header-to-content
+            // gap (4rem desktop, 2.5rem at ≤575.98px). Later films keep their
+            // normal padding so the space between films stays unchanged.
+            const isFirstAfterHeader = !hasBody && index === 0;
 
             return (
-              <article key={group.key} className="vp-awards-film">
+              <article
+                key={group.key}
+                className={`vp-awards-film${isFirstAfterHeader ? ' !pt-16 max-[575.98px]:!pt-10' : ''}`}
+              >
                 <FilmThumb
                   image={project?.featuredImage}
                   slug={projectSlug || undefined}
