@@ -135,6 +135,7 @@ function TermOverviewSection({
   locale,
   phrases,
   t,
+  isFirst = false,
 }: {
   id: string;
   headingLabel: string;
@@ -143,21 +144,27 @@ function TermOverviewSection({
   locale: Locale;
   phrases: Record<string, string>;
   t: Awaited<ReturnType<typeof getTranslations>>;
+  /** First section sits under the header rule, so it has no extra hairline. */
+  isFirst?: boolean;
 }) {
   if (!terms.length) return null;
 
   const pathname = ARCHIVE_PATHNAME[kind];
 
   return (
-    <SectionWrapper variant="tight" borderTop fullBleed={true}>
+    <SectionWrapper
+      borderTop={!isFirst}
+      className={isFirst ? '!pt-16 max-[575.98px]:!pt-10' : undefined}
+      fullBleed={true}
+    >
       <div className="container-fluid mx-auto max-w-[1400px] px-3 md:px-4">
         <h2
           id={id}
-          className="mb-8 scroll-mt-[calc(var(--vp-header-height,5rem)+1rem)] font-vp-heading text-xl font-bold uppercase leading-tight tracking-vp-heading"
+          className="mb-8 scroll-mt-[calc(var(--vp-header-height,5rem)+1rem)] font-vp-heading text-[clamp(1.75rem,2.5vw,2.25rem)] font-bold uppercase leading-tight tracking-vp-heading md:mb-12"
         >
           {headingLabel}
         </h2>
-        <div className="flex flex-col gap-12">
+        <div className="flex flex-col gap-12 md:gap-20">
           {terms.map((term) => {
             const slug = locale === 'zh' ? term.slugZh || term.slug : term.slug;
             const label = decodeHtmlEntities(
@@ -170,7 +177,7 @@ function TermOverviewSection({
 
             return (
               <article key={term._id}>
-                <h3 className="mb-2 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading">
+                <h3 className="mb-2 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading md:text-xl">
                   <Link
                     href={{ pathname, params: { slug } }}
                     className="text-vp-text no-underline transition-colors duration-vp-default hover:text-vp-link"
@@ -240,7 +247,7 @@ export default async function OurIndustryPage({ params }: Props) {
         ])}
       />
       <SectionWrapper
-        className="vp-news-page !pt-[var(--vp-section-y-header-condensed)]"
+        className="vp-news-page !pt-[var(--vp-section-y-header-condensed)] !pb-0"
         fullBleed={true}
       >
         <PageHeader
@@ -258,6 +265,7 @@ export default async function OurIndustryPage({ params }: Props) {
         locale={typedLocale}
         phrases={phrases}
         t={t}
+        isFirst
       />
       <TermOverviewSection
         id="formats"
