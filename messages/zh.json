@@ -194,12 +194,17 @@
     "campaignBriefBody": "准备好开始您的下一部商业影片了吗？发送简介，让我们聊聊。",
     "campaignBriefCta": "发送简介"
   },
+  "Awards": {
+    "eyebrow": "Recognition"
+  },
   "OurIndustry": {
+    "eyebrow": "Our Work",
     "industriesHeading": "行业",
     "marketsHeading": "市场",
     "videoFormatsHeading": "格式"
   },
   "OurCompany": {
+    "eyebrow": "About Vantage",
     "leadershipHeading": "领导团队",
     "corporateDetailsHeading": "公司详情",
     "corporateDetailsBody": "公司注册、总部与法律详情——待最终确定。"

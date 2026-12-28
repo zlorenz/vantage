@@ -68,6 +68,7 @@ function normalizePortableTextSpans(
 function createComponents(
   relaxed = false,
   suppressVideoUrl?: string,
+  demoteH1 = false,
 ): PortableTextComponents {
   const h1Class = relaxed
     ? 'mb-8 mt-10 font-vp-heading text-[clamp(1.75rem,2.5vw,2.25rem)] font-bold uppercase leading-tight tracking-vp-heading first:mt-0'
@@ -83,12 +84,14 @@ function createComponents(
   /** Suppress only the first body videoEmbed that matches the hero URL. */
   let suppressedHeroDuplicate = false;
 
+  const Heading1 = demoteH1 ? 'h2' : 'h1';
+
   return {
   block: {
     h1: ({ children }) => (
-      <h1 className={h1Class}>
+      <Heading1 className={demoteH1 ? h2Class : h1Class}>
         {children}
-      </h1>
+      </Heading1>
     ),
     h2: ({ children }) => (
       <h2 className={h2Class}>
@@ -299,6 +302,8 @@ interface PortableTextContentProps {
    * is omitted (hero already shows that film). Later embeds always render.
    */
   suppressVideoUrl?: string | null;
+  /** Render CMS h1 blocks as h2 so the page header can own the only h1. */
+  demoteH1?: boolean;
 }
 
 export function PortableTextContent({
@@ -306,11 +311,12 @@ export function PortableTextContent({
   className = '',
   relaxed = false,
   suppressVideoUrl = null,
+  demoteH1 = false,
 }: PortableTextContentProps) {
   if (!blocks?.length) return null;
 
   const suppress = suppressVideoUrl?.trim() || undefined;
-  const components = createComponents(relaxed, suppress);
+  const components = createComponents(relaxed, suppress, demoteH1);
   const normalizedBlocks = normalizePortableTextSpans(blocks);
 
   return (

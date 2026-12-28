@@ -1,5 +1,5 @@
 /**
- * Our Industry page — hero, body, and an overview of industries, formats,
+ * Our Industry page — news-style header and an overview of industries, formats,
  * and markets. Each term links to its archive page, which holds the full grid.
  *
  * Films are the four most recent visible projects for that term, fetched in
@@ -9,8 +9,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { PageHero } from '@/components/ui/PageHero';
-import { PortableTextContent } from '@/components/ui/PortableTextContent';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionWrapper } from '@/components/ui/SectionWrapper';
 import { PortfolioCard, type PortfolioCardEntry } from '@/components/portfolio/PortfolioCard';
 import { Link } from '@/i18n/navigation';
@@ -18,7 +17,7 @@ import { routing, type Locale } from '@/i18n/routing';
 import { decodeHtmlEntities } from '@/lib/decode-html-entities';
 import { pickLocaleFieldWithPhrases } from '@/lib/locale-field';
 import { pageTitle, seoDescription, resolveMetadataImage, buildPageMetadata, seoMetaTitle } from '@/lib/metadata';
-import { pageHeroTitle } from '@/lib/page-hero-titles';
+import { plainParagraphIntro } from '@/lib/plain-paragraph-intro';
 import { getPhraseRecord } from '@/lib/phrase-book';
 import { buildBreadcrumbs, homeBreadcrumb, staticPageUrl } from '@/lib/structured-data';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -225,9 +224,8 @@ export default async function OurIndustryPage({ params }: Props) {
 
   if (!page) notFound();
 
-  const heroTitle = pageHeroTitle('our-industry', typedLocale);
-
   const bodyBlocks = typedLocale === 'zh' && page.bodyZh?.length ? page.bodyZh : page.body;
+  const headerIntro = plainParagraphIntro(bodyBlocks);
 
   const pageTitleLabel = pickLocaleFieldWithPhrases(typedLocale, page.title, page.titleZh, phrases);
   const pageUrl = staticPageUrl(typedLocale, '/our-industry', '/zh/our-industry');
@@ -241,12 +239,15 @@ export default async function OurIndustryPage({ params }: Props) {
           { name: pageTitleLabel, url: pageUrl },
         ])}
       />
-      <PageHero title={heroTitle} backgroundImage={page.featuredImage ?? undefined} />
-
-      <SectionWrapper fullBleed={true}>
-        <div className="container-fluid mx-auto max-w-[900px] px-3 md:px-4">
-          <PortableTextContent blocks={bodyBlocks} />
-        </div>
+      <SectionWrapper
+        className="vp-news-page !pt-[var(--vp-section-y-header-condensed)]"
+        fullBleed={true}
+      >
+        <PageHeader
+          eyebrow={t('eyebrow')}
+          title={pageTitleLabel}
+          intro={headerIntro}
+        />
       </SectionWrapper>
 
       <TermOverviewSection

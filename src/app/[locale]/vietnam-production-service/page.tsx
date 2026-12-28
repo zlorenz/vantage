@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PortfolioIndexGridCard } from '@/components/portfolio/PortfolioIndexGridCard';
 import { CornerFrame } from '@/components/ui/CornerFrame';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionWrapper } from '@/components/ui/SectionWrapper';
 import { routing, type Locale } from '@/i18n/routing';
 import { pickLocaleFieldWithPhrases } from '@/lib/locale-field';
@@ -246,29 +247,11 @@ export default async function VietnamProductionServicePage({ params }: Props) {
         className="vp-news-page !pt-[var(--vp-section-y-header-condensed)]"
         fullBleed={true}
       >
-        <div className="vp-news-page__chrome">
-          <header className="vp-news-page__header">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              className="vp-news-page__motif"
-              src="/brand/vap-pattern.svg"
-              alt=""
-              aria-hidden="true"
-            />
-            <div className="vp-news-page__heading">
-              <p className="vp-news-page__eyebrow">{`●  ${copy('eyebrow')}`}</p>
-              <div className="vp-news-page__title-block">
-                <h1 className="vp-news-page__title">{copy('introHeading')}</h1>
-                {headerIntro ? (
-                  <div className="vp-news-page__intro">
-                    <p>{headerIntro}</p>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          </header>
-          <div className="vp-news-page__rule" aria-hidden="true" />
-        </div>
+        <PageHeader
+          eyebrow={copy('eyebrow')}
+          title={copy('introHeading')}
+          intro={headerIntro}
+        />
 
         <div className="container-fluid mx-auto max-w-[900px] px-3 pt-10 md:px-4">
           <p className={`${pClass} first:mt-0`}>{copy('introP1')}</p>

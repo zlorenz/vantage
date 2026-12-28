@@ -1,5 +1,5 @@
 /**
- * Our Company page — hero, body (reused home heading + Who We Are copy),
+ * Our Company page — news-style header, body (reused home heading + Who We Are copy),
  * Leadership/Team (founders read-only from the about doc), and Corporate Details.
  *
  * Founders are NOT stored on page-our-company. They come from a read-only
@@ -11,14 +11,13 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { FounderCard } from '@/components/about/FounderCard';
-import { PageHero } from '@/components/ui/PageHero';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { PortableTextContent } from '@/components/ui/PortableTextContent';
 import { SectionWrapper } from '@/components/ui/SectionWrapper';
 import { routing, type Locale } from '@/i18n/routing';
 import { HONG_KONG_COMPANY, VIETNAM_COMPANY } from '@/lib/company-entities';
 import { pickLocaleFieldWithPhrases } from '@/lib/locale-field';
 import { pageTitle, seoDescription, resolveMetadataImage, buildPageMetadata, seoMetaTitle } from '@/lib/metadata';
-import { pageHeroTitle } from '@/lib/page-hero-titles';
 import { mergeChineseBodyWithEnglishMedia } from '@/lib/portable-text-media';
 import { getPhraseRecord } from '@/lib/phrase-book';
 import {
@@ -87,8 +86,6 @@ export default async function OurCompanyPage({ params }: Props) {
 
   if (!page) notFound();
 
-  const heroTitle = pageHeroTitle('our-company', typedLocale);
-
   const bodyBlocks =
     typedLocale === 'zh' && page.bodyZh?.length
       ? mergeChineseBodyWithEnglishMedia(page.bodyZh, page.body ?? undefined)
@@ -114,11 +111,16 @@ export default async function OurCompanyPage({ params }: Props) {
           { name: pageTitleLabel, url: pageUrl },
         ])}
       />
-      <PageHero title={heroTitle} backgroundImage={page.featuredImage ?? undefined} />
+      <SectionWrapper
+        className="vp-news-page !pt-[var(--vp-section-y-header-condensed)]"
+        fullBleed={true}
+      >
+        <PageHeader eyebrow={t('eyebrow')} title={pageTitleLabel} />
+      </SectionWrapper>
 
       <SectionWrapper fullBleed={true}>
         <div className="container-fluid mx-auto max-w-[900px] px-3 md:px-4">
-          <PortableTextContent blocks={bodyBlocks} />
+          <PortableTextContent blocks={bodyBlocks} demoteH1 />
         </div>
       </SectionWrapper>
 

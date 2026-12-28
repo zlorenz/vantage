@@ -194,7 +194,11 @@
     "campaignBriefBody": "Ready to bring your next commercial film to life? Send us your brief and let's talk.",
     "campaignBriefCta": "Send a Brief"
   },
+  "Awards": {
+    "eyebrow": "Recognition"
+  },
   "OurIndustry": {
+    "eyebrow": "Our Work",
     "industriesHeading": "Industries",
     "marketsHeading": "Markets",
     "videoFormatsHeading": "Formats",
@@ -228,6 +232,7 @@
     }
   },
   "OurCompany": {
+    "eyebrow": "About Vantage",
     "leadershipHeading": "Leadership",
     "corporateDetailsHeading": "Corporate Details",
     "corporateDetailsBody": "Company registration, headquarters, and legal details — to be finalized.",

@@ -1,5 +1,5 @@
 /**
- * Awards page — hero, body intro, and awards grouped by film.
+ * Awards page — news-style header and awards grouped by film.
  *
  * Award entries come from page.awardItems on the `awards` doc. Films keep
  * the order of first appearance in Sanity. Items without filmTitle still
@@ -8,15 +8,14 @@
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { setRequestLocale } from 'next-intl/server';
-import { PageHero } from '@/components/ui/PageHero';
-import { PortableTextContent } from '@/components/ui/PortableTextContent';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionWrapper } from '@/components/ui/SectionWrapper';
 import { Link } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
 import { pickLocaleFieldWithPhrases } from '@/lib/locale-field';
 import { pageTitle, seoDescription, resolveMetadataImage, buildPageMetadata, seoMetaTitle } from '@/lib/metadata';
-import { pageHeroTitle } from '@/lib/page-hero-titles';
+import { plainParagraphIntro } from '@/lib/plain-paragraph-intro';
 import { getPhraseRecord } from '@/lib/phrase-book';
 import { buildBreadcrumbs, homeBreadcrumb, staticPageUrl } from '@/lib/structured-data';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -177,9 +176,9 @@ export default async function AwardsPage({ params }: Props) {
 
   if (!page) notFound();
 
-  const heroTitle = pageHeroTitle('awards', typedLocale);
-
   const bodyBlocks = typedLocale === 'zh' && page.bodyZh?.length ? page.bodyZh : page.body;
+  const headerIntro = plainParagraphIntro(bodyBlocks);
+  const t = await getTranslations('Awards');
 
   const pageTitleLabel = pickLocaleFieldWithPhrases(typedLocale, page.title, page.titleZh, phrases);
   const pageUrl = staticPageUrl(typedLocale, '/awards', '/zh/awards');
@@ -194,12 +193,15 @@ export default async function AwardsPage({ params }: Props) {
           { name: pageTitleLabel, url: pageUrl },
         ])}
       />
-      <PageHero title={heroTitle} backgroundImage={page.featuredImage ?? undefined} />
-
-      <SectionWrapper fullBleed={true}>
-        <div className="container-fluid mx-auto max-w-[900px] px-3 md:px-4">
-          <PortableTextContent blocks={bodyBlocks} />
-        </div>
+      <SectionWrapper
+        className="vp-news-page !pt-[var(--vp-section-y-header-condensed)]"
+        fullBleed={true}
+      >
+        <PageHeader
+          eyebrow={t('eyebrow')}
+          title={pageTitleLabel}
+          intro={headerIntro}
+        />
       </SectionWrapper>
 
       {filmGroups.length ? (
