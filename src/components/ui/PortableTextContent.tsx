@@ -69,13 +69,18 @@ function createComponents(
   relaxed = false,
   suppressVideoUrl?: string,
   demoteH1 = false,
+  pageHeadingScale = false,
 ): PortableTextComponents {
   const h1Class = relaxed
     ? 'mb-8 mt-10 font-vp-heading text-[clamp(1.75rem,2.5vw,2.25rem)] font-bold uppercase leading-tight tracking-vp-heading first:mt-0'
     : 'mb-6 font-vp-heading text-[clamp(1.75rem,2.5vw,2.25rem)] font-bold uppercase leading-tight tracking-vp-heading';
+  // Content pages that use PageHeader share the Leadership h2 size.
+  const h2Size = pageHeadingScale
+    ? 'text-[clamp(1.75rem,2.5vw,2.25rem)]'
+    : 'text-[clamp(1.5rem,2vw,1.75rem)]';
   const h2Class = relaxed
-    ? 'mb-6 mt-10 font-vp-heading text-[clamp(1.5rem,2vw,1.75rem)] font-bold uppercase leading-tight tracking-vp-heading'
-    : 'mb-5 mt-8 font-vp-heading text-[clamp(1.5rem,2vw,1.75rem)] font-bold uppercase leading-tight tracking-vp-heading';
+    ? `mb-6 mt-10 font-vp-heading ${h2Size} font-bold uppercase leading-tight tracking-vp-heading`
+    : `mb-5 mt-8 font-vp-heading ${h2Size} font-bold uppercase leading-tight tracking-vp-heading`;
   const pClass = relaxed
     ? 'mb-6 font-normal leading-relaxed text-vp-text-muted last:mb-0'
     : 'mb-4 font-normal leading-relaxed text-vp-text-muted last:mb-0';
@@ -304,6 +309,11 @@ interface PortableTextContentProps {
   suppressVideoUrl?: string | null;
   /** Render CMS h1 blocks as h2 so the page header can own the only h1. */
   demoteH1?: boolean;
+  /**
+   * Use the PageHeader content-page h2 size. Other pages keep the default
+   * Portable Text heading sizes.
+   */
+  pageHeadingScale?: boolean;
 }
 
 export function PortableTextContent({
@@ -312,11 +322,17 @@ export function PortableTextContent({
   relaxed = false,
   suppressVideoUrl = null,
   demoteH1 = false,
+  pageHeadingScale = false,
 }: PortableTextContentProps) {
   if (!blocks?.length) return null;
 
   const suppress = suppressVideoUrl?.trim() || undefined;
-  const components = createComponents(relaxed, suppress, demoteH1);
+  const components = createComponents(
+    relaxed,
+    suppress,
+    demoteH1,
+    pageHeadingScale,
+  );
   const normalizedBlocks = normalizePortableTextSpans(blocks);
 
   return (

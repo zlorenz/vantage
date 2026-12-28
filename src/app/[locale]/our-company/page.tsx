@@ -135,6 +135,7 @@ export default async function OurCompanyPage({ params }: Props) {
           <PortableTextContent
             blocks={bodyBlocks}
             demoteH1
+            pageHeadingScale
             className="[&>:first-child]:mt-0"
           />
         </div>
@@ -163,7 +164,7 @@ export default async function OurCompanyPage({ params }: Props) {
       {showCorporateDetails ? (
         <SectionWrapper borderTop fullBleed={true}>
           <div className="container-fluid mx-auto max-w-[900px] px-3 md:px-4">
-            <h2 className="mb-4 font-vp-heading text-xl font-bold uppercase leading-tight tracking-vp-heading">
+            <h2 className="mb-6 font-vp-heading text-[clamp(1.75rem,2.5vw,2.25rem)] font-bold uppercase leading-tight tracking-vp-heading">
               {t('corporateDetailsHeading')}
             </h2>
             <p className="mb-10 max-w-[700px] font-light leading-relaxed text-vp-text-muted">
@@ -171,7 +172,7 @@ export default async function OurCompanyPage({ params }: Props) {
             </p>
             <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
               <div>
-                <h3 className="mb-4 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading">
+                <h3 className="mb-4 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading md:text-xl">
                   {t('hongKongHeading')}
                 </h3>
                 <dl className="m-0">
@@ -218,7 +219,7 @@ export default async function OurCompanyPage({ params }: Props) {
                 </dl>
               </div>
               <div>
-                <h3 className="mb-4 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading">
+                <h3 className="mb-4 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading md:text-xl">
                   {t('vietnamHeading')}
                 </h3>
                 <dl className="m-0">
