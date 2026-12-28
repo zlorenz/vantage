@@ -269,10 +269,9 @@ export const AWARDS_PAGE_QUERY = defineQuery(`
       year,
       url,
       credit,
-      // Drop hidden or trashed projects so the film heading cannot link to them.
+      // Only trashed projects are dropped; hidden projects are linked on purpose, because isHidden only keeps a project out of the public galleries and an award is a deliberate link to it.
       "portfolioEntry": select(
         defined(portfolioEntry) &&
-        portfolioEntry->isHidden != true &&
         !defined(portfolioEntry->trash.trashedAt) => portfolioEntry->{
           _id,
           "slug": slug.current,
