@@ -160,11 +160,11 @@ function TermOverviewSection({
       <div className="container-fluid mx-auto max-w-[1400px] px-3 md:px-4">
         <h2
           id={id}
-          className="mb-8 scroll-mt-[calc(var(--vp-header-height,5rem)+1rem)] font-vp-heading text-[clamp(1.75rem,2.5vw,2.25rem)] font-bold uppercase leading-tight tracking-vp-heading md:mb-12"
+          className="mb-8 scroll-mt-[calc(var(--vp-header-height,5rem)+1rem)] font-vp-heading text-[clamp(1.75rem,2.5vw,2.25rem)] font-bold uppercase leading-tight tracking-vp-heading sm:mb-12"
         >
           {headingLabel}
         </h2>
-        <div className="flex flex-col gap-12 md:gap-20">
+        <div className="flex flex-col gap-12 sm:gap-20">
           {terms.map((term) => {
             const slug = locale === 'zh' ? term.slugZh || term.slug : term.slug;
             const label = decodeHtmlEntities(
@@ -177,7 +177,7 @@ function TermOverviewSection({
 
             return (
               <article key={term._id}>
-                <h3 className="mb-2 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading md:text-xl">
+                <h3 className="mb-2 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading sm:text-xl">
                   <Link
                     href={{ pathname, params: { slug } }}
                     className="text-vp-text no-underline transition-colors duration-vp-default hover:text-vp-link"

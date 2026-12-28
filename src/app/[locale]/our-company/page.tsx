@@ -172,7 +172,7 @@ export default async function OurCompanyPage({ params }: Props) {
             </p>
             <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
               <div>
-                <h3 className="mb-4 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading md:text-xl">
+                <h3 className="mb-4 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading sm:text-xl">
                   {t('hongKongHeading')}
                 </h3>
                 <dl className="m-0">
@@ -219,7 +219,7 @@ export default async function OurCompanyPage({ params }: Props) {
                 </dl>
               </div>
               <div>
-                <h3 className="mb-4 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading md:text-xl">
+                <h3 className="mb-4 font-vp-heading text-lg font-bold uppercase leading-tight tracking-vp-heading sm:text-xl">
                   {t('vietnamHeading')}
                 </h3>
                 <dl className="m-0">

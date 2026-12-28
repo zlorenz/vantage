@@ -436,7 +436,7 @@ Heading scale for content pages that use `PageHeader`:
 |---|---|---|
 | h1 | PageHeader title, unchanged | Page title |
 | h2 | `text-[clamp(1.75rem,2.5vw,2.25rem)]` | Section headings |
-| h3 | `text-xl`, or `text-lg` below 768px | Headings inside a section |
+| h3 | `text-xl` from 768px (`sm:`), otherwise `text-lg` | Headings inside a section |
 
 Keep the existing heading font, weight, uppercase, and tracking classes. A CMS h1 in the body still renders as h2 so the page keeps a single h1.
 
