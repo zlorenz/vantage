@@ -38,6 +38,8 @@ interface PortfolioCardProps {
   revealIndex?: number;
   /** Exact EN→ZH phrase book (serializable). */
   phrases?: Record<string, string>;
+  /** Title heading level. Defaults to h2 so existing pages stay unchanged. */
+  headingLevel?: 'h2' | 'h3' | 'h4';
 }
 
 export function PortfolioCard({
@@ -45,7 +47,9 @@ export function PortfolioCard({
   locale,
   revealIndex = 0,
   phrases,
+  headingLevel = 'h2',
 }: PortfolioCardProps) {
+  const TitleTag = headingLevel;
   const slug = entry.slug ?? '';
   const slugParam = locale === 'zh' ? entry.slugZh || slug : slug;
 
@@ -81,7 +85,7 @@ export function PortfolioCard({
             className="object-cover"
           />
           <div className="vp-card__overlay" aria-hidden />
-          <h2
+          <TitleTag
             className="vp-card__title"
             dangerouslySetInnerHTML={{ __html: thumbTitle }}
           />

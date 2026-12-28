@@ -201,6 +201,7 @@ function TermOverviewSection({
                         locale={locale}
                         revealIndex={index}
                         phrases={phrases}
+                        headingLevel="h4"
                       />
                     ))}
                   </div>
