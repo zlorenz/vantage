@@ -10,6 +10,7 @@ import { Link, permanentRedirect } from '@/i18n/navigation';
 import { BlogPostHeroMedia } from '@/components/blog/BlogPostHeroMedia';
 import { BlogPostNav } from '@/components/blog/BlogPostNav';
 import { BlogShareRow } from '@/components/blog/BlogShareRow';
+import { InlineArrowLink } from '@/components/ui/InlineArrowLink';
 import { PortableTextContent } from '@/components/ui/PortableTextContent';
 import { SectionWrapper } from '@/components/ui/SectionWrapper';
 import { routing, type Locale } from '@/i18n/routing';
@@ -166,6 +167,21 @@ export default async function BlogPostPage({ params }: Props) {
       : post.body;
   const suppressVideoUrl = resolveBlogHeroVideoUrl(post);
 
+  // Deliberate article → project link. Hidden projects still resolve, same
+  // as Awards. Trashed cases and entries without a slug stay unlinked.
+  const relatedCase = post.relatedCase;
+  const relatedProjectSlug =
+    relatedCase && !relatedCase.isTrashed
+      ? typedLocale === 'zh'
+        ? relatedCase.slugZh || relatedCase.slug
+        : relatedCase.slug
+      : undefined;
+  const relatedProjectTitle = relatedCase
+    ? typedLocale === 'zh' && relatedCase.titleZh
+      ? relatedCase.titleZh
+      : relatedCase.title || ''
+    : '';
+
   return (
     <>
       <JsonLd data={buildOrganization(organization)} />
@@ -255,6 +271,22 @@ export default async function BlogPostPage({ params }: Props) {
                 <h1 className="vp-blog-hero__title leading-tight">{title}</h1>
                 <hr className="vp-blog-hero__rule" />
                 {excerpt ? <p className="vp-blog-hero__dek">{excerpt}</p> : null}
+                {relatedProjectSlug ? (
+                  <div
+                    className={`vp-blog-hero__project-link${excerpt ? '' : ' vp-blog-hero__project-link--no-dek'}`}
+                  >
+                    <InlineArrowLink
+                      href={{
+                        pathname: '/portfolio/[slug]',
+                        params: { slug: relatedProjectSlug },
+                      }}
+                      prefetch={false}
+                      destinationTitle={relatedProjectTitle}
+                    >
+                      {t('viewProject')}
+                    </InlineArrowLink>
+                  </div>
+                ) : null}
               </div>
             </div>
 

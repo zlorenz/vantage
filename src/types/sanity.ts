@@ -346,6 +346,12 @@ export interface BlogPostCard {
 /** Full blog post shape. */
 export interface BlogPostRelatedCase {
   _id: string;
+  title?: string;
+  titleZh?: string;
+  slug?: string;
+  slugZh?: string;
+  /** True when the related portfolio entry is in the trash. */
+  isTrashed?: boolean;
   featuredImage?: SanityImage;
   description?: string;
   descriptionZh?: string;

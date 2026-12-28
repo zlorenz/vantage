@@ -68,6 +68,11 @@ export const POST_BY_SLUG_QUERY = defineQuery(`
     },
     relatedCase->{
       _id,
+      title,
+      titleZh,
+      "slug": slug.current,
+      "slugZh": slugZh.current,
+      "isTrashed": defined(trash.trashedAt),
       featuredImage,
       description,
       descriptionZh,

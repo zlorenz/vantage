@@ -1,0 +1,44 @@
+/*
+ * Quiet text + diagonal arrow. Heading face, uppercase, 14px.
+ * White at rest; --vp-link on hover and keyboard focus.
+ */
+
+.vp-inline-arrow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  box-sizing: border-box;
+  max-width: 100%;
+  font-family: var(--font-vp-heading);
+  font-size: 0.875rem; /* 14px */
+  font-weight: var(--font-vp-heading-weight);
+  line-height: 1.25rem;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #fff;
+  transition: color var(--vp-transition);
+}
+
+.vp-inline-arrow-link:hover,
+.vp-inline-arrow-link:focus-visible {
+  color: var(--vp-link);
+}
+
+.vp-inline-arrow-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.vp-inline-arrow-link__arrow {
+  flex: 0 0 auto;
+  width: 0.7em;
+  height: 0.7em;
+}
+
+/* Touch widths — keep a 44px-tall hit target without changing the type size. */
+@media (max-width: 991.98px), (pointer: coarse) {
+  .vp-inline-arrow-link {
+    min-height: 44px;
+  }
+}
