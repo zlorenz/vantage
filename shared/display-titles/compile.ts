@@ -39,6 +39,47 @@ export function documentTitleLines(
   return {brandLine, campaignLine}
 }
 
+function stripSpaces(value: string): string {
+  return value.replace(/\s+/g, '')
+}
+
+function endsWithLatinLetterOrDigit(value: string): boolean {
+  return /[A-Za-z0-9]$/.test(value)
+}
+
+function isLatinLetterOrDigit(char: string): boolean {
+  return /[A-Za-z0-9]/.test(char)
+}
+
+/**
+ * True when `text` already begins with `brand`, ignoring spaces and case.
+ * Latin/digit-ending brands only match at a word boundary, so "Oppo" does
+ * not match "Opportunity". Brands ending in a Chinese character need no
+ * boundary.
+ */
+function textStartsWithBrand(brand: string, text: string): boolean {
+  const brandKey = stripSpaces(brand).toLowerCase()
+  if (!brandKey) return false
+
+  let matched = 0
+  let index = 0
+  while (index < text.length && matched < brandKey.length) {
+    const char = text[index]
+    if (/\s/.test(char)) {
+      index += 1
+      continue
+    }
+    if (char.toLowerCase() !== brandKey[matched]) return false
+    matched += 1
+    index += 1
+  }
+  if (matched < brandKey.length) return false
+
+  if (!endsWithLatinLetterOrDigit(brandKey)) return true
+  if (index >= text.length) return true
+  return !isLatinLetterOrDigit(text[index])
+}
+
 export function dedupedBrandProduct(
   brand: string | null | undefined,
   product: string | null | undefined,
@@ -47,8 +88,7 @@ export function dedupedBrandProduct(
   const p = trimPart(product)
   if (!b) return p
   if (!p) return b
-  const firstWord = p.split(/\s+/)[0]
-  if (firstWord.toLowerCase() === b.toLowerCase()) {
+  if (textStartsWithBrand(b, p)) {
     return p
   }
   return joinParts(b, p)
@@ -120,13 +160,11 @@ export function compileDisplayTitles(
     headerTitle = `${brand}${solidContinuation(headerSecondary)}`
   }
 
-  // Product names sometimes already include the brand ("Ulike Air 10").
-  // Reuse the same brand/product dedup as document titles so thumbs do not
-  // render "Ulike Ulike Air 10". Campaign secondaries stay brand + campaign.
+  // Product or campaign names sometimes already include the brand
+  // ("Ulike Air 10", "Govee 点亮空间想象"). Reuse the same brand prefix
+  // rule so thumbs do not repeat the brand.
   const thumbTitle = thumbSecondary
-    ? thumbSecondary === product
-      ? dedupedBrandProduct(brand, product)
-      : joinParts(brand, thumbSecondary)
+    ? dedupedBrandProduct(brand, thumbSecondary)
     : brand
 
   let documentTitle = dedupedBrandProductStr || brand

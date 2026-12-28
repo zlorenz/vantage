@@ -79,6 +79,34 @@ function testCompileThumbDedupesRepeatedBrandInProduct() {
   assert.equal(tpbank.thumbTitle, 'TPBank App')
 }
 
+function testCompileThumbDedupesChineseAndCampaignBrandPrefix() {
+  const vinamilkZh = compileDisplayTitles({
+    brandName: '维那奶',
+    productName: '维那奶益生菌',
+  })
+  assert.equal(vinamilkZh.thumbTitle, '维那奶益生菌')
+
+  const tpbankZh = compileDisplayTitles({
+    brandName: 'TP银行',
+    productName: 'TP 银行应用',
+  })
+  assert.equal(tpbankZh.thumbTitle, 'TP 银行应用')
+
+  const goveeZh = compileDisplayTitles({
+    brandName: 'Govee',
+    campaignTitle: 'Govee 点亮空间想象',
+  })
+  assert.equal(goveeZh.thumbTitle, 'Govee 点亮空间想象')
+}
+
+function testCompileThumbKeepsBrandWhenPrefixIsLongerWord() {
+  const oppo = compileDisplayTitles({
+    brandName: 'Oppo',
+    productName: 'Opportunity',
+  })
+  assert.equal(oppo.thumbTitle, 'Oppo Opportunity')
+}
+
 function testCompileBrandCampaignNoProduct() {
   const result = compileDisplayTitles({
     brandName: 'Aquafina',
@@ -310,6 +338,8 @@ const tests = [
   testCompileBrandOnly,
   testCompileBrandProductNoCampaign,
   testCompileThumbDedupesRepeatedBrandInProduct,
+  testCompileThumbDedupesChineseAndCampaignBrandPrefix,
+  testCompileThumbKeepsBrandWhenPrefixIsLongerWord,
   testCompileBrandCampaignNoProduct,
   testCompileThumbOmitsLongCampaign,
   testCompileThumbOmitsLongProductPrefersShortCampaign,
