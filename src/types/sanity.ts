@@ -239,6 +239,13 @@ export interface PortfolioEntry {
   markets?: TaxonomyTerm[];
   crewCredits?: CrewCredit[];
   seo?: SeoFields;
+  /** Newest public blog post whose relatedCase points at this entry. */
+  relatedArticle?: {
+    title?: string | null;
+    titleZh?: string | null;
+    slug?: string | null;
+    slugZh?: string | null;
+  } | null;
 }
 
 /** Slug pair for generateStaticParams. */

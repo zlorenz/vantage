@@ -179,6 +179,17 @@ export const PORTFOLIO_ENTRY_QUERY = defineQuery(`
       metaTitle,
       metaTitleZh,
       ogImage
+    },
+    "relatedArticle": *[
+      _type == "blogPost" &&
+      relatedCase._ref == ^._id &&
+      !defined(trash.trashedAt) &&
+      noIndex != true
+    ] | order(publishedAt desc)[0]{
+      title,
+      titleZh,
+      "slug": slug.current,
+      "slugZh": slugZh.current
     }
   }
 `)

@@ -2108,13 +2108,32 @@
   padding-top: 6rem;
 }
 
+/*
+ * Project → article link. Desktop: sit in the existing gap above credits
+ * (band pad-top 6rem + inner mt-24 6rem) so the credits do not move.
+ * Credit text is inset 1.875rem from the band edge.
+ */
+.vp-case-story-link {
+  box-sizing: border-box;
+}
+
 @media (min-width: 992px) {
   .vp-case-credits-band {
+    position: relative;
     margin-left: var(--vp-case-rail-width, var(--vp-page-rail-width, 14.5rem));
     margin-right: 0;
     width: auto;
     max-width: none;
     border-left: var(--vp-struct-line);
+  }
+
+  .vp-case-story-link {
+    position: absolute;
+    top: 0;
+    left: 1.875rem;
+    display: flex;
+    align-items: center;
+    height: 12rem; /* 6rem band pad + 6rem credits mt-24 */
   }
 }
 
@@ -2195,6 +2214,21 @@
 
   .vp-case-credits-band .mt-24 {
     margin-top: 0;
+  }
+
+  /*
+   * ≤991 the gap above credits is 60px. Replace that pad with even air
+   * around the 44px tap target; credits sit a little lower than today.
+   */
+  .vp-case-credits-band:has(.vp-case-story-link) {
+    padding-top: 0.75rem;
+  }
+
+  .vp-case-story-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-bottom: 0.75rem;
   }
 
   .vp-case-credits-band .vp-credits {

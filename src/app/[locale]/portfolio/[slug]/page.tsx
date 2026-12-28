@@ -6,7 +6,8 @@
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { InlineArrowLink } from '@/components/ui/InlineArrowLink';
 import { SectionWrapper } from '@/components/ui/SectionWrapper';
 import { PortfolioCaseHeader } from '@/components/portfolio/PortfolioCaseHeader';
 import { PortfolioCaseRail } from '@/components/portfolio/PortfolioCaseRail';
@@ -89,11 +90,12 @@ export default async function PortfolioEntryPage({ params }: Props) {
   const slug = decodePathSlug(rawSlug);
 
   const typedLocale = locale as Locale;
-  const [entryResult, phrases, phraseRecord, organization] = await Promise.all([
+  const [entryResult, phrases, phraseRecord, organization, t] = await Promise.all([
     loadPortfolioEntry(rawSlug),
     getPhraseMap(),
     getPhraseRecord(),
     loadOrganizationSchemaInput(typedLocale),
+    getTranslations('Portfolio'),
   ]);
   const entry = entryResult.data as PortfolioEntry | null;
 
@@ -182,6 +184,33 @@ export default async function PortfolioEntryPage({ params }: Props) {
     </div>
   );
 
+  // Reverse of the article → project link. Omit the wrapper entirely when
+  // no public story points at this case, so credits stay where they are today.
+  const relatedArticle = entry.relatedArticle;
+  const relatedArticleSlug = relatedArticle
+    ? typedLocale === 'zh'
+      ? relatedArticle.slugZh || relatedArticle.slug
+      : relatedArticle.slug
+    : undefined;
+  const relatedArticleTitle = relatedArticle
+    ? typedLocale === 'zh' && relatedArticle.titleZh
+      ? relatedArticle.titleZh
+      : relatedArticle.title || ''
+    : '';
+  const caseStoryLink = relatedArticleSlug ? (
+    <div className="vp-case-story-link">
+      <InlineArrowLink
+        href={{
+          pathname: '/[slug]',
+          params: { slug: relatedArticleSlug },
+        }}
+        destinationTitle={relatedArticleTitle}
+      >
+        {t('readTheStory')}
+      </InlineArrowLink>
+    </div>
+  ) : null;
+
   const caseKeyVisuals = (
     <KeyVisualsGallery
       keyVisuals={
@@ -266,7 +295,10 @@ export default async function PortfolioEntryPage({ params }: Props) {
          * Shared below both templates: credits (rail-inset), Key Visuals
          * (optional, near-full-bleed), project-nav (always last).
          */}
-        <div className="vp-case-credits-band">{caseCredits}</div>
+        <div className="vp-case-credits-band">
+          {caseStoryLink}
+          {caseCredits}
+        </div>
         {/*
          * Phone: flipped VAP mark flush under the last credits rule, then
          * air before Key Visuals / project-nav (see .vp-case-credits-vap).
