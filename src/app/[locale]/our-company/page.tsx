@@ -18,7 +18,6 @@ import { routing, type Locale } from '@/i18n/routing';
 import { HONG_KONG_COMPANY, VIETNAM_COMPANY } from '@/lib/company-entities';
 import { pickLocaleFieldWithPhrases } from '@/lib/locale-field';
 import { pageTitle, seoDescription, resolveMetadataImage, buildPageMetadata, seoMetaTitle } from '@/lib/metadata';
-import { firstPlainParagraphIntro } from '@/lib/plain-paragraph-intro';
 import { mergeChineseBodyWithEnglishMedia } from '@/lib/portable-text-media';
 import { getPhraseRecord } from '@/lib/phrase-book';
 import {
@@ -87,13 +86,16 @@ export default async function OurCompanyPage({ params }: Props) {
 
   if (!page) notFound();
 
-  const localizedBody =
+  const bodyBlocks =
     typedLocale === 'zh' && page.bodyZh?.length
       ? mergeChineseBodyWithEnglishMedia(page.bodyZh, page.body ?? undefined)
       : page.body;
-  // First plain paragraph is the header intro; remaining blocks render below.
-  const { intro: headerIntro, blocks: bodyBlocks } =
-    firstPlainParagraphIntro(localizedBody);
+  const headerIntro = pickLocaleFieldWithPhrases(
+    typedLocale,
+    page.excerpt,
+    page.excerptZh,
+    phrases,
+  );
 
   const pageTitleLabel = pickLocaleFieldWithPhrases(typedLocale, page.title, page.titleZh, phrases);
   const pageUrl = staticPageUrl(typedLocale, '/our-company', '/zh/our-company');
@@ -127,19 +129,21 @@ export default async function OurCompanyPage({ params }: Props) {
       </SectionWrapper>
 
       {/* Header rule → first body copy: 4rem desktop, 2.5rem at ≤575.98px. */}
-      <SectionWrapper
-        className="!pt-16 max-[575.98px]:!pt-10"
-        fullBleed={true}
-      >
-        <div className="container-fluid mx-auto max-w-[900px] px-3 md:px-4">
-          <PortableTextContent
-            blocks={bodyBlocks}
-            demoteH1
-            pageHeadingScale
-            className="[&>:first-child]:mt-0"
-          />
-        </div>
-      </SectionWrapper>
+      {bodyBlocks?.length ? (
+        <SectionWrapper
+          className="!pt-16 max-[575.98px]:!pt-10"
+          fullBleed={true}
+        >
+          <div className="container-fluid mx-auto max-w-[900px] px-3 md:px-4">
+            <PortableTextContent
+              blocks={bodyBlocks}
+              demoteH1
+              pageHeadingScale
+              className="[&>:first-child]:mt-0"
+            />
+          </div>
+        </SectionWrapper>
+      ) : null}
 
       {founders.length ? (
         <SectionWrapper borderTop fullBleed={true}>

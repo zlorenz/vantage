@@ -211,18 +211,22 @@ export const VIETNAM_PRODUCTION_SERVICE_PAGE_QUERY = defineQuery(`
   }
 `)
 
-/** Our Industry — meta, body (hub page linking to taxonomy archives; no featuredWork). */
+/** Our Industry — meta, excerpt intro, body (hub page linking to taxonomy archives; no featuredWork). */
 export const OUR_INDUSTRY_PAGE_QUERY = defineQuery(`
   *[_type == "page" && slug.current == "our-industry" && !defined(trash.trashedAt)][0]{
     ${PAGE_META_FIELDS},
+    excerpt,
+    excerptZh,
     ${PAGE_CONTENT_FIELDS}
   }
 `)
 
-/** Our Company — meta + body (own doc). Leadership founders are read separately from about. */
+/** Our Company — meta, excerpt intro, body (own doc). Leadership founders are read separately from about. */
 export const OUR_COMPANY_PAGE_QUERY = defineQuery(`
   *[_type == "page" && slug.current == "our-company" && !defined(trash.trashedAt)][0]{
     ${PAGE_META_FIELDS},
+    excerpt,
+    excerptZh,
     ${PAGE_CONTENT_FIELDS}
   }
 `)
@@ -247,10 +251,12 @@ export const ABOUT_FOUNDERS_QUERY = defineQuery(`
   }
 `)
 
-/** Awards — meta, body, and award entries grouped on the page by filmTitle. */
+/** Awards — meta, excerpt intro, body, and award entries grouped on the page by filmTitle. */
 export const AWARDS_PAGE_QUERY = defineQuery(`
   *[_type == "page" && slug.current == "awards" && !defined(trash.trashedAt)][0]{
     ${PAGE_META_FIELDS},
+    excerpt,
+    excerptZh,
     ${PAGE_CONTENT_FIELDS},
     awardItems[]{
       _key,

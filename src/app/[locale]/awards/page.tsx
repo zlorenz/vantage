@@ -16,12 +16,12 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { stegaClean } from '@sanity/client/stega';
 import type { SanityImageSource } from '@sanity/image-url';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { PortableTextContent } from '@/components/ui/PortableTextContent';
 import { SectionWrapper } from '@/components/ui/SectionWrapper';
 import { PortfolioEntryLink } from '@/components/navigation/PortfolioEntryLink';
 import { routing, type Locale } from '@/i18n/routing';
 import { pickLocaleFieldWithPhrases } from '@/lib/locale-field';
 import { pageTitle, seoDescription, resolveMetadataImage, buildPageMetadata, seoMetaTitle } from '@/lib/metadata';
-import { plainParagraphIntro } from '@/lib/plain-paragraph-intro';
 import { getPhraseRecord } from '@/lib/phrase-book';
 import { urlForImage } from '@/lib/sanity';
 import { buildBreadcrumbs, homeBreadcrumb, staticPageUrl } from '@/lib/structured-data';
@@ -248,7 +248,13 @@ export default async function AwardsPage({ params }: Props) {
   if (!page) notFound();
 
   const bodyBlocks = typedLocale === 'zh' && page.bodyZh?.length ? page.bodyZh : page.body;
-  const headerIntro = plainParagraphIntro(bodyBlocks);
+  const headerIntro = pickLocaleFieldWithPhrases(
+    typedLocale,
+    page.excerpt,
+    page.excerptZh,
+    phrases,
+  );
+  const hasBody = Boolean(bodyBlocks?.length);
   const t = await getTranslations('Awards');
 
   const pageTitleLabel = pickLocaleFieldWithPhrases(typedLocale, page.title, page.titleZh, phrases);
@@ -265,7 +271,7 @@ export default async function AwardsPage({ params }: Props) {
         ])}
       />
       <SectionWrapper
-        className="vp-news-page !pt-[var(--vp-section-y-header-condensed)]"
+        className={`vp-news-page !pt-[var(--vp-section-y-header-condensed)]${hasBody ? ' !pb-0' : ''}`}
         fullBleed={true}
       >
         <PageHeader
@@ -274,6 +280,22 @@ export default async function AwardsPage({ params }: Props) {
           intro={headerIntro}
         />
       </SectionWrapper>
+
+      {hasBody ? (
+        <SectionWrapper
+          className="!pt-16 max-[575.98px]:!pt-10"
+          fullBleed={true}
+        >
+          <div className="container-fluid mx-auto max-w-[900px] px-3 md:px-4">
+            <PortableTextContent
+              blocks={bodyBlocks}
+              demoteH1
+              pageHeadingScale
+              className="[&>:first-child]:mt-0"
+            />
+          </div>
+        </SectionWrapper>
+      ) : null}
 
       {filmGroups.length ? (
         <div className="vp-awards-list">

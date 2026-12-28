@@ -10,6 +10,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { PortableTextContent } from '@/components/ui/PortableTextContent';
 import { SectionWrapper } from '@/components/ui/SectionWrapper';
 import { PortfolioCard, type PortfolioCardEntry } from '@/components/portfolio/PortfolioCard';
 import { Link } from '@/i18n/navigation';
@@ -17,7 +18,6 @@ import { routing, type Locale } from '@/i18n/routing';
 import { decodeHtmlEntities } from '@/lib/decode-html-entities';
 import { pickLocaleFieldWithPhrases } from '@/lib/locale-field';
 import { pageTitle, seoDescription, resolveMetadataImage, buildPageMetadata, seoMetaTitle } from '@/lib/metadata';
-import { plainParagraphIntro } from '@/lib/plain-paragraph-intro';
 import { getPhraseRecord } from '@/lib/phrase-book';
 import { buildBreadcrumbs, homeBreadcrumb, staticPageUrl } from '@/lib/structured-data';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -233,7 +233,13 @@ export default async function OurIndustryPage({ params }: Props) {
   if (!page) notFound();
 
   const bodyBlocks = typedLocale === 'zh' && page.bodyZh?.length ? page.bodyZh : page.body;
-  const headerIntro = plainParagraphIntro(bodyBlocks);
+  const headerIntro = pickLocaleFieldWithPhrases(
+    typedLocale,
+    page.excerpt,
+    page.excerptZh,
+    phrases,
+  );
+  const hasBody = Boolean(bodyBlocks?.length);
 
   const pageTitleLabel = pickLocaleFieldWithPhrases(typedLocale, page.title, page.titleZh, phrases);
   const pageUrl = staticPageUrl(typedLocale, '/our-industry', '/zh/our-industry');
@@ -258,6 +264,22 @@ export default async function OurIndustryPage({ params }: Props) {
         />
       </SectionWrapper>
 
+      {hasBody ? (
+        <SectionWrapper
+          className="!pt-16 max-[575.98px]:!pt-10"
+          fullBleed={true}
+        >
+          <div className="container-fluid mx-auto max-w-[900px] px-3 md:px-4">
+            <PortableTextContent
+              blocks={bodyBlocks}
+              demoteH1
+              pageHeadingScale
+              className="[&>:first-child]:mt-0"
+            />
+          </div>
+        </SectionWrapper>
+      ) : null}
+
       <TermOverviewSection
         id="industries"
         headingLabel={t('industriesHeading')}
@@ -266,7 +288,7 @@ export default async function OurIndustryPage({ params }: Props) {
         locale={typedLocale}
         phrases={phrases}
         t={t}
-        isFirst
+        isFirst={!hasBody}
       />
       <TermOverviewSection
         id="formats"
