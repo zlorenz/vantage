@@ -33,7 +33,7 @@ import type {SiteSettings} from '@/types/sanity';
 import {LanguageSwitcher} from './LanguageSwitcher';
 import {NavSearch} from './NavSearch';
 import {
-  NAV_MENU_SOCIAL_ORDER,
+  getSocialOrder,
   resolveSiteSocials,
   SocialGlyph,
 } from './SiteFooter';
@@ -106,6 +106,7 @@ function BriefArrowIcon({
 }
 
 export function NavBar({
+  locale,
   items,
   toggleAria,
   briefLabel,
@@ -123,8 +124,8 @@ export function NavBar({
   const hasOpenedRef = useRef(false);
 
   const navSocials = useMemo(
-    () => resolveSiteSocials(siteSettings, NAV_MENU_SOCIAL_ORDER),
-    [siteSettings],
+    () => resolveSiteSocials(siteSettings, getSocialOrder(locale)),
+    [siteSettings, locale],
   );
 
   useEffect(() => {

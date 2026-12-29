@@ -7,10 +7,12 @@
  */
 
 import type {CSSProperties} from 'react';
+import type {Locale} from '@/i18n/routing';
 import type {SiteSettings} from '@/types/sanity';
 import './site-footer.css';
 
 interface SiteFooterProps {
+  locale: Locale;
   siteSettings: SiteSettings;
 }
 
@@ -29,7 +31,7 @@ type SocialDef = {
   footerSrc: string;
 };
 
-/** Sitewide social order — footer + desktop nav (Instagram before Facebook). */
+/** English social order — footer + nav. Single source of the icon definitions. */
 export const FOOTER_SOCIAL_ORDER: readonly SocialDef[] = [
   {
     key: 'socialVimeo',
@@ -64,8 +66,32 @@ export const FOOTER_SOCIAL_ORDER: readonly SocialDef[] = [
   },
 ] as const;
 
-/** Desktop nav menu uses the same order as the footer. */
-export const NAV_MENU_SOCIAL_ORDER: readonly SocialDef[] = FOOTER_SOCIAL_ORDER;
+/**
+ * Locale-specific social order for the footer and both nav menus.
+ * English keeps FOOTER_SOCIAL_ORDER. Chinese moves Xinpianchang then
+ * Xiaohongshu to the front, derived from the same definitions.
+ */
+export function getSocialOrder(locale: Locale): readonly SocialDef[] {
+  if (locale !== 'zh') {
+    return FOOTER_SOCIAL_ORDER;
+  }
+
+  const xinpianchang = FOOTER_SOCIAL_ORDER.find(
+    (s) => s.key === 'socialXinpianchang',
+  );
+  const xiaohongshu = FOOTER_SOCIAL_ORDER.find(
+    (s) => s.key === 'socialXiaohongshu',
+  );
+  const rest = FOOTER_SOCIAL_ORDER.filter(
+    (s) => s.key !== 'socialXinpianchang' && s.key !== 'socialXiaohongshu',
+  );
+
+  if (!xinpianchang || !xiaohongshu) {
+    return FOOTER_SOCIAL_ORDER;
+  }
+
+  return [xinpianchang, xiaohongshu, ...rest];
+}
 
 function XinpianchangIcon({className = 'h-7 w-7 fill-current'}: {className?: string}) {
   return (
@@ -187,9 +213,9 @@ export function FooterSocials({
   );
 }
 
-export function SiteFooter({siteSettings}: SiteFooterProps) {
+export function SiteFooter({locale, siteSettings}: SiteFooterProps) {
   const email = siteSettings.contactEmail?.trim();
-  const socials = resolveSiteSocials(siteSettings, FOOTER_SOCIAL_ORDER);
+  const socials = resolveSiteSocials(siteSettings, getSocialOrder(locale));
 
   return (
     <footer className="vp-site-footer">

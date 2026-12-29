@@ -45,7 +45,7 @@ export async function LayoutShell({
             navPages={navPages}
           />
         }
-        footer={<SiteFooter siteSettings={siteSettings} />}
+        footer={<SiteFooter locale={locale} siteSettings={siteSettings} />}
       >
         {children}
       </LayoutChrome>
