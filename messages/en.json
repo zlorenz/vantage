@@ -11,7 +11,8 @@
     "toggleAria": "Toggle navigation",
     "closeMenuAria": "Close navigation menu",
     "switchToChinese": "Switch to Chinese",
-    "switchToEnglish": "Switch to English"
+    "switchToEnglish": "Switch to English",
+    "backToTop": "Back to top"
   },
   "Search": {
     "title": "Search",

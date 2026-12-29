@@ -13,6 +13,7 @@
 import type { ReactNode } from 'react';
 import { usePathname } from '@/i18n/navigation';
 import { isInternalAppChromePath } from '@/lib/internal-app-paths';
+import { BackToTop } from './BackToTop';
 import '@/components/work-internal/work-internal-theme.css';
 
 interface LayoutChromeProps {
@@ -50,6 +51,9 @@ export function LayoutChrome({
       <main id="main" className="site-main flex-1">
         {children}
       </main>
+      {/* Between main and the footer so the sticky chip parks above both
+          SiteFooter (public) and WorkInternalFooter (internal library). */}
+      <BackToTop />
       {useInternalChrome ? <WorkInternalFooter /> : footer}
     </>
   );
